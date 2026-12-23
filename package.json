@@ -20,6 +20,7 @@
     "mx": "node scripts/mx.js",
     "observe": "node scripts/observe.js",
     "check": "node scripts/check.js",
+    "gate": "node scripts/gate.js",
     "test": "node --test",
     "typecheck": "tsc -p jsconfig.json"
   },

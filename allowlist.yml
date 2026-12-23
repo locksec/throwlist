@@ -2528,3 +2528,7 @@
     - burnermail.io
     - cloaked.id
     - anonddy.com
+- provider: Domain.com
+  reason: A domain registrar and web host, among the 5,000 most visited sites; one list named it. Checked 2026-12-23
+  domains:
+    - domain.com

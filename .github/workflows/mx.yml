@@ -2,7 +2,8 @@ name: Monthly MX check
 
 # Records whether each listed domain still has mail servers, and opens a pull request
 # whose description lists domains with mail hosted where real organizations host it.
-# A domain without mail servers is marked in domains.json, never removed.
+# A domain without mail servers is marked in domains.json, never removed. It merges the way
+# the weekly refresh does.
 
 on:
   schedule:
@@ -12,6 +13,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: refresh
@@ -21,14 +23,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run mx
+      - run: npm test
       - run: npm run check
-      - name: Open a pull request
+      - name: Open a pull request, and merge it when nothing is unusual
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -45,3 +50,17 @@ jobs:
           git push --force origin "$branch"
           gh pr create --base main --head "$branch" --title "MX check $date" --body-file mx-report.md \
             || gh pr edit "$branch" --body-file mx-report.md
+          url=$(gh pr view "$branch" --json url --jq .url)
+          mkdir -p cache
+          curl -sSfL --max-time 60 -o cache/popular.zip https://tranco-list.eu/top-1m.csv.zip \
+            && unzip -p cache/popular.zip > cache/popular.csv || rm -f cache/popular.csv
+          git fetch -q origin main
+          # Left open, with the reasons on it, when something is unusual. The failed run emails the maintainer.
+          if ! npm run -s gate > cache/gate.md; then
+            cat cache/gate.md
+            gh pr comment "$url" --body-file cache/gate.md
+            exit 1
+          fi
+          gh pr merge "$url" --squash --delete-branch
+          # A push made with the workflow token starts no other workflow, so the release is asked for.
+          gh workflow run release.yml --ref main

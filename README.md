@@ -71,7 +71,7 @@ Throwlist searches the web for temp mail services in 23 languages ("temp mail", 
 
 Eighteen services publish their domains openly and are read every week by ThrowlistBot, which follows robots.txt and each service's terms and makes one request per service.
 
-Throwlist also merges the established open lists credited below. Throwaway domains change hands, so a monthly check of every domain's mail servers finds those that have passed to a business or a person and takes them off, and a new domain's mail servers are checked the week it is added, so one that already belongs to a business is held back before it is published. Each week's changes are reviewed before they are released.
+Throwlist also merges the established open lists credited below. Throwaway domains change hands, so a monthly check of every domain's mail servers finds those that have passed to a business or a person and takes them off, and a new domain's mail servers are checked the week it is added, so one that already belongs to a business is held back before it is published. Each week's changes are released once they pass the checks. An update that would list a popular site or a mail provider's own name, or change far more than usual, waits for a person.
 
 ### domains.json
 
@@ -106,9 +106,10 @@ Node.js 22 or later.
 | `npm run observe -- <service> <domain> --page <url>` | Records a domain seen on a service. |
 | `npm run mx` | Checks every listed domain's mail servers. |
 | `npm run check` | Checks the published files. Runs on every pull request. |
+| `npm run gate` | Says whether an automatic update can merge by itself, against main and a ranking of popular sites in `cache/popular.csv` ([Tranco](https://tranco-list.eu)). |
 | `npm test` | Runs the tests. |
 
-Every Monday a GitHub Action runs the refresh and opens a pull request with the change report, and the mail server check does the same on the first of each month. Each merge becomes a release tagged with its date.
+Every Monday a GitHub Action runs the refresh and opens a pull request with the change report, and the mail server check does the same on the first of each month. Each merges by itself once the checks pass, unless `npm run gate` finds something unusual; then it stays open, the reasons in a comment. Each merge becomes a release tagged with its date.
 
 ## License
 

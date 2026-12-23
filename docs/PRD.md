@@ -8,7 +8,7 @@ account or abuse.
 It combines the best open-source lists with domains Throwlist collects itself from the
 throwaway email services, and it records where and when each domain was seen. It is
 published as plain text files in a public GitHub repository, and every change to the
-list is a reviewed pull request.
+list is a pull request.
 
 ## Why
 
@@ -32,8 +32,9 @@ list is a reviewed pull request.
    a site that consumes the list.
 4. **Polite collection.** Robots rules and each service's terms are respected, every
    request identifies itself, and nothing is collected by getting around a bot check.
-5. **Reviewed changes.** Automation proposes; a maintainer merges. Nothing changes the
-   published list without a pull request.
+5. **Checked changes.** Nothing changes the published list without a pull request that passes
+   the checks. A usual update merges by itself; an unusual one waits for a maintainer. (Until
+   2026-12-23 a maintainer merged each one, and twelve updates waited from October.)
 
 ## What counts as a throwaway domain
 
@@ -158,9 +159,9 @@ they run, so a GitHub outage or a bad commit never affects their sign-ups.
 ## Releases and upkeep
 
 - **Weekly refresh,** run by a scheduled GitHub Action: merge the open sources, read the
-  watched services, open a pull request with the change report. It never merges itself.
-- **A maintainer reviews** the pull request: spot-checks new domains, looks into any domain
-  that resembles a real provider, then merges.
+  watched services, open a pull request with the change report, and merge it once the checks pass.
+- **A maintainer reviews** an update that `scripts/gate.js` holds: one that would list a popular
+  site or a mail provider's own name, or change far more than a usual week.
 - **Each merge is tagged** as a release, named by the date the list was built
   (`v2026.10.08`). The monthly MX check opens its own pull request the same way.
 - **Reports from sites:** a site may report domains it sees often that are not listed
