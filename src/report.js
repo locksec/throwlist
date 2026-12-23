@@ -42,7 +42,7 @@ export function unknownServers({ listed }, mail) {
 }
 
 /**
- * The change report: the pull request body for a refresh, and the summary printed by
+ * The change report: the summary on a refresh's page, and the one printed by
  * `npm run build`.
  * @param {object} input
  * @param {string} input.today

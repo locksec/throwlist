@@ -8,7 +8,7 @@ account or abuse.
 It is a safety net. It lists only domains proven to be throwaway today, and would rather
 miss one than refuse a real person. The open-source lists and Throwlist's own collection
 say which domains to look at; proof decides which are listed. It is published as plain
-text files in a public GitHub repository, and every change to the list is a pull request.
+text files in a public GitHub repository, with every change made directly on `main`.
 
 ## Why
 
@@ -33,8 +33,8 @@ text files in a public GitHub repository, and every change to the list is a pull
    a site that consumes the list.
 4. **Polite collection.** Robots rules and each service's terms are respected, every
    request identifies itself, and nothing is collected by getting around a bot check.
-5. **Checked changes.** Nothing changes the published list without a pull request that passes
-   the checks. A usual update merges by itself; an unusual one waits for a maintainer.
+5. **Checked changes.** Nothing is released without passing the checks. A usual update
+   publishes by itself; an unusual one waits for a maintainer.
 6. **Nothing fails quietly.** A source that stops, a reader that breaks or an update that
    waits reaches a person through an issue.
 
@@ -175,8 +175,8 @@ keeps a copy with its code, looks for a new release once a day, checks the files
 ## Releases and upkeep
 
 - **Weekly refresh,** run by a scheduled GitHub Action: read the open sources and the
-  watched services, ask DNS about every named domain, open a pull request with the change
-  report, and merge it once the checks pass.
+  watched services, ask DNS about every named domain, and save the result on `main` once the
+  checks pass. There are no branches or pull requests to look after.
 - **A maintainer reviews** an update that `scripts/gate.js` holds. It holds one that would
   list a popular site or a mail provider's own name, add or remove far more than a usual
   week, drop a well-known throwaway service, or that was built while DNS or most of the
@@ -184,12 +184,12 @@ keeps a copy with its code, looks for a new release once a day, checks the files
 - **One issue,** "The weekly update needs a look", carries whatever a person should know: an
   update that waits, a run that stopped, a source that no longer changes, a crawl that
   disappeared, a reader that finds nothing, a mail server that is gone. It closes itself.
-- **Each merge is tagged** as a release, named by the date the list was built
+- **Each update is tagged** as a release, named by the date the list was built
   (`v2026.10.08`).
 - **Reports from sites:** a site may report domains it sees often that are not listed
   (the domain only, never an address). A maintainer records where it was seen, or adds the
   service's mail server.
-- **False positives:** an issue or pull request adds the domain to the allowlist with its
+- **False positives:** a confirmed report puts the domain on the allowlist with its
   reason; it is removed from the list in the next release.
 
 ## Technology
@@ -199,7 +199,8 @@ keeps a copy with its code, looks for a new release once a day, checks the files
 - Tests run without the network: normalization, the public suffix guard, allowlist
   precedence, relay separation, each kind of proof, the gate, the health checks, and each
   service's reader against a saved copy of its page or API answer.
-- GitHub Actions for the weekly refresh and for checks on every pull request.
+- GitHub Actions for the weekly refresh, and for checks on every push and before every
+  release.
 
 ## Not in scope
 
@@ -211,14 +212,14 @@ keeps a copy with its code, looks for a new release once a day, checks the files
 ## Phases
 
 1. **The merge:** the repository, normalization, the public suffix guard, the allowlist,
-   relays, the two curated sources, published files, tests, and checks on pull requests.
+   relays, the two curated sources, published files, tests, and checks.
    First release. *Done.*
 2. **Our own collection:** the service registry, readers for services with public APIs
    and plain pages, and the first round of finding services by search. *Done: 231
    services in 23 languages, 18 with readers.*
 3. **Headless reads** for script-built pages, where terms allow. 72 services build
    their addresses in script.
-4. **Automation:** the weekly pull request, release tags, merging by itself. *Done.*
+4. **Automation:** the weekly update, release tags, publishing by itself. *Done.*
 5. **More sources:** the larger lists. *Done.*
 6. **Proof first:** no list can put a domain on Throwlist by itself, and every failure
    reaches a person. *Done, 2026-12-23.* It replaced "trusted on its own", "needs a second

@@ -11,7 +11,7 @@ const today = '2026-10-08';
 /** @param {string[]} after @param {Partial<Parameters<typeof holdReasons>[0]>} [extra] */
 const reasons = (after, extra = {}) => holdReasons({ before, after, ranks, today, dns: { asked: 100_000, unanswered: 900, checked: today }, sources: { read: 7, total: 7 }, ...extra });
 
-test('a usual week merges by itself', () => {
+test('a usual week publishes by itself', () => {
   assert.deepEqual(reasons([...before.slice(0, -50), ...many(1000, 'new')]), []);
 });
 test('a popular site waits, and one past the ranking or a known service does not', () => {

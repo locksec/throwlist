@@ -15,7 +15,7 @@ export const most = (limit, size) => Math.max(limit.floor, Math.round(limit.shar
 export const ALWAYS_LISTED = ['mailinator.com', 'yopmail.com', 'guerrillamail.com', 'temp-mail.org', '10minutemail.com', 'generator.email'];
 
 /**
- * Why an update should wait for a maintainer instead of merging by itself; empty when it needn't.
+ * Why an update should wait for a maintainer instead of publishing by itself; empty when it needn't.
  * @param {object} input
  * @param {Iterable<string>} input.before The published list.
  * @param {Iterable<string>} input.after The list the update would publish.

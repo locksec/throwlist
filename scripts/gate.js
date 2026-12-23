@@ -1,4 +1,4 @@
-// Decides whether an automatic update may merge by itself: compares domains.txt with the
+// Decides whether an automatic update may publish by itself: compares domains.txt with the
 // published one on main, and looks at how the run went. Prints the reasons to wait and exits
 // with 1, or exits with 0.
 import { execFileSync } from 'node:child_process';
@@ -28,4 +28,4 @@ if (reasons.length) {
   console.log(`This update waits for a maintainer:\n\n${reasons.map(r => `- ${r}`).join('\n')}`);
   process.exit(1);
 }
-console.log('Nothing unusual: this update can merge by itself.');
+console.log('Nothing unusual: this update can publish by itself.');

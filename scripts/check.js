@@ -1,5 +1,5 @@
 // Checks the published files against the rules in docs/PRD.md. Runs without the network,
-// on every pull request. Exits with an error listing each problem.
+// on every push. Exits with an error listing each problem.
 import { readFileSync } from 'node:fs';
 import { domainMap, loadAllowlist, loadMailServers, loadRelays, loadServices, loadSources } from '../src/config.js';
 import { daysBetween } from '../src/dates.js';

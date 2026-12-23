@@ -129,11 +129,11 @@ Node.js 22 or later.
 | `npm run dns` | Asks DNS where the mail of every named domain goes. |
 | `npm run build` | Rebuilds the published files from what the last `fetch`, `collect` and `dns` stored. |
 | `npm run observe -- <service> <domain> --page <url>` | Records a domain seen on a service. |
-| `npm run check` | Checks the published files. Runs on every pull request. |
-| `npm run gate` | Says whether an automatic update can merge by itself, against main and a ranking of popular sites ([Tranco](https://tranco-list.eu)). |
+| `npm run check` | Checks the published files. Runs on every push, and before every release. |
+| `npm run gate` | Says whether an automatic update can publish by itself, against main and a ranking of popular sites ([Tranco](https://tranco-list.eu)). |
 | `npm test` | Runs the tests. |
 
-Every Monday a GitHub Action runs the refresh and opens a pull request with the change report. It merges by itself once the checks pass, unless `npm run gate` finds something unusual; then it stays open, the reasons in a comment. Each merge becomes a release tagged with its date. Anything that needs a person goes on one issue, "The weekly update needs a look", which closes itself when there is nothing left on it.
+Every Monday a GitHub Action runs the refresh and saves the result on `main` once the checks pass, which becomes a release tagged with its date. The change report is on the run's page. When `npm run gate` finds something unusual, nothing is published until a person runs the refresh by hand with "Publish even if it looks unusual" ticked. Anything that needs a person goes on one issue, "The weekly update needs a look", which closes itself when there is nothing left on it.
 
 To keep a domain listed after its sightings expire, add its service's mail server to `mailservers.yml`. First make sure no ordinary site's mail goes there: a web host's shared server would list its customers.
 
