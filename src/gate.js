@@ -1,11 +1,18 @@
-/** An update that changes more of the list than this waits for a maintainer. A usual week adds up to about 1,200. */
-export const MOST_ADDED = 1500;
-export const MOST_REMOVED = 300;
-/** A new domain among this many of the world's most visited is more likely a real site than a throwaway one. */
-export const POPULAR = 100_000;
+import { hasProviderName, POPULAR } from './popular.js';
+import { MOST_UNANSWERED } from './health.js';
 
-/** A provider's name straight before a country's or a general ending: yahoo.co.uk, not gmail.cleantempmail.com. */
-const OWN_NAME = /^(?:gmail|googlemail|yahoo|outlook|hotmail|live|icloud|proton|protonmail|gmx|yandex|aol|zoho|fastmail|tutanota|tuta)\.(?:[a-z]{2,4}|(?:com?|net|org)\.[a-z]{2})$/;
+/**
+ * An update that changes more of the list than this waits for a maintainer. Shares, so the
+ * limits stay right as the list grows, with a floor for a usual week on a short list.
+ */
+export const MOST_ADDED = { share: 0.12, floor: 1500 };
+export const MOST_REMOVED = { share: 0.06, floor: 500 };
+
+/** @param {{ share: number, floor: number }} limit @param {number} size */
+export const most = (limit, size) => Math.max(limit.floor, Math.round(limit.share * size));
+
+/** Lists every throwaway check should know, and names it must never refuse. */
+export const ALWAYS_LISTED = ['mailinator.com', 'yopmail.com', 'guerrillamail.com', 'temp-mail.org', '10minutemail.com', 'generator.email'];
 
 /**
  * Why an update should wait for a maintainer instead of merging by itself; empty when it needn't.
@@ -13,35 +20,32 @@ const OWN_NAME = /^(?:gmail|googlemail|yahoo|outlook|hotmail|live|icloud|proton|
  * @param {Iterable<string>} input.before The published list.
  * @param {Iterable<string>} input.after The list the update would publish.
  * @param {Map<string, number>} input.ranks Popular domains and their rank.
+ * @param {Set<string>} [input.services] Watched services' hosts, which may be popular.
+ * @param {{ asked: number, unanswered: number, checked: string } | null} input.dns How the mail server check went.
+ * @param {string} input.today
+ * @param {{ read: number, total: number }} input.sources How many lists were read this run.
  * @returns {string[]}
  */
-export function holdReasons({ before, after, ranks }) {
+export function holdReasons({ before, after, ranks, services = new Set(), dns, today, sources }) {
   const old = new Set(before);
   const next = new Set(after);
   const added = [...next].filter(d => !old.has(d));
   const removed = [...old].filter(d => !next.has(d));
   const reasons = [];
-  if (added.length > MOST_ADDED) reasons.push(`${added.length} domains added, more than ${MOST_ADDED}`);
-  if (removed.length > MOST_REMOVED) reasons.push(`${removed.length} domains removed, more than ${MOST_REMOVED}`);
+  if (sources.read < sources.total / 2) reasons.push(`only ${sources.read} of ${sources.total} lists could be read`);
+  if (!dns) reasons.push('no mail servers were checked');
+  else {
+    if (dns.checked !== today) reasons.push(`the mail server check is from ${dns.checked}`);
+    if (dns.unanswered > dns.asked * MOST_UNANSWERED) reasons.push(`DNS did not answer for ${dns.unanswered} of ${dns.asked} domains`);
+  }
+  if (added.length > most(MOST_ADDED, old.size)) reasons.push(`${added.length} domains added, more than ${most(MOST_ADDED, old.size)}`);
+  if (removed.length > most(MOST_REMOVED, old.size)) reasons.push(`${removed.length} domains removed, more than ${most(MOST_REMOVED, old.size)}`);
   if (ranks.size < POPULAR) reasons.push('the ranking of popular sites could not be read');
+  for (const d of ALWAYS_LISTED) if (!next.has(d)) reasons.push(`${d} is missing, so something is wrong`);
   for (const d of added) {
     const rank = ranks.get(d);
-    if (rank !== undefined && rank <= POPULAR) reasons.push(`${d} is a popular site (number ${rank})`);
-    if (OWN_NAME.test(d)) reasons.push(`${d} may be a real mail provider`);
+    if (rank !== undefined && !services.has(d) && ![...services].some(s => s.endsWith(`.${d}`))) reasons.push(`${d} is a popular site (number ${rank})`);
+    if (hasProviderName(d)) reasons.push(`${d} may be a real mail provider`);
   }
   return reasons;
-}
-
-/**
- * Reads a ranking of "rank,domain" lines, such as Tranco's.
- * @param {string} csv
- * @returns {Map<string, number>}
- */
-export function parseRanks(csv) {
-  const ranks = new Map();
-  for (const line of csv.split(/\r?\n/)) {
-    const m = /^(\d+),(\S+)$/.exec(line);
-    if (m && Number(m[1]) <= POPULAR) ranks.set(m[2], Number(m[1]));
-  }
-  return ranks;
 }

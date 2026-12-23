@@ -1,10 +1,12 @@
 // Checks the published files against the rules in docs/PRD.md. Runs without the network,
 // on every pull request. Exits with an error listing each problem.
 import { readFileSync } from 'node:fs';
-import { domainMap, loadAllowlist, loadRelays, loadServices, loadSources } from '../src/config.js';
+import { domainMap, loadAllowlist, loadMailServers, loadRelays, loadServices, loadSources } from '../src/config.js';
+import { daysBetween } from '../src/dates.js';
 import { compareDomains, findSelfOrParent, normalize, selfAndParents } from '../src/domain.js';
+import { ALWAYS_LISTED } from '../src/gate.js';
+import { SEEN_DAYS } from '../src/merge.js';
 import { readObservations } from '../src/observations.js';
-import { heldForPaidHost, readPaidHosts } from '../src/paidhosts.js';
 import { repoPath } from '../src/paths.js';
 import { loadPsl } from '../src/psl.js';
 import { readList, readRelease } from '../src/publish.js';
@@ -26,8 +28,8 @@ const list = readList('domains.txt');
 
 // sources.yml and services.yml
 for (const s of sources) {
-  for (const key of ['id', 'name', 'home', 'format', 'license', 'trust', 'family']) if (!(/** @type {any} */ (s)[key])) fail(`sources.yml: ${s.id ?? '?'} has no ${key}`);
-  if (!['direct', 'second'].includes(s.trust)) fail(`sources.yml: ${s.id} trust must be direct or second`);
+  for (const key of ['id', 'name', 'home', 'format', 'license']) if (!(/** @type {any} */ (s)[key])) fail(`sources.yml: ${s.id ?? '?'} has no ${key}`);
+  if (typeof s.observed !== 'boolean') fail(`sources.yml: ${s.id} observed must be true or false`);
 }
 if (sourceIds.size !== sources.length) fail('sources.yml: ids must be unique');
 for (const s of services) {
@@ -40,6 +42,24 @@ for (const s of services) {
   if (!DATE.test(String(s.checked))) fail(`services.yml: ${s.id} checked must be a date`);
 }
 if (serviceIds.size !== services.length) fail('services.yml: ids must be unique');
+const own = services.flatMap(s => s.own ?? []);
+for (const d of own) if (normalize(d) !== d || psl.isSuffix(d)) fail(`services.yml: own has a name that cannot be listed: ${d}`);
+if (new Set(own).size !== own.length) fail('services.yml: two services claim the same own domain');
+
+// mailservers.yml: every server is a plain host name, claimed once.
+const mailServers = loadMailServers();
+const mailServices = new Set(mailServers.map(m => m.service));
+if (mailServices.size !== mailServers.length) fail('mailservers.yml: each service is listed once');
+const claimed = new Set();
+for (const m of mailServers) {
+  if (!m.servers?.length) fail(`mailservers.yml: ${m.service} has no servers`);
+  if (!m.url && !m.notes) fail(`mailservers.yml: ${m.service} needs a url, or notes with the evidence`);
+  for (const h of m.servers ?? []) {
+    if (!/^[a-z0-9_-]+(\.[a-z0-9_-]+)+$/.test(h)) fail(`mailservers.yml: not a host name: ${h}`);
+    if (claimed.has(h)) fail(`mailservers.yml: ${h} is listed twice`);
+    claimed.add(h);
+  }
+}
 
 // The allowlist and relays never overlap the list, and are valid registrable domains.
 for (const [file, map] of [['allowlist.yml', allowlist], ['relays.yml', relays]]) {
@@ -65,24 +85,21 @@ for (const d of list) {
   if (selfAndParents(d).slice(1).some(p => listed.has(p))) fail(`domains.txt: ${d} is covered by a listed parent`);
 }
 
-// domains.json matches domains.txt, and every entry has evidence.
+for (const d of ALWAYS_LISTED) if (!listed.has(d)) fail(`domains.txt: ${d} is missing`);
+
+// domains.json matches domains.txt, and every entry has proof.
 if (release.domains.map(e => e.domain).join('\n') !== list.join('\n')) fail('domains.json and domains.txt list different domains; run npm run build');
 if (release.count !== release.domains.length) fail('domains.json count is wrong');
 for (const e of release.domains) {
-  if (e.sources.length === 0) fail(`domains.json: ${e.domain} has no source`);
+  if (e.proof === 'mail' ? !mailServices.has(e.mail_service ?? '') : e.mail_service !== null) fail(`domains.json: ${e.domain} names a mail service that mailservers.yml does not have`);
+  if (e.proof === 'seen' && (!e.last_seen || daysBetween(e.last_seen, release.generated) > SEEN_DAYS)) fail(`domains.json: ${e.domain} was last seen on ${e.last_seen}, too long ago to prove anything`);
+  if (e.proof === 'site' && !own.includes(e.domain)) fail(`domains.json: ${e.domain} is not a service's own site in services.yml`);
+  if (!['mail', 'seen', 'site'].includes(e.proof)) fail(`domains.json: ${e.domain} has no proof`);
   for (const id of e.sources) if (!sourceIds.has(id)) fail(`domains.json: ${e.domain} names unknown source ${id}`);
   for (const id of e.services) if (!serviceIds.has(id)) fail(`domains.json: ${e.domain} names unknown service ${id}`);
   if (!DATE.test(e.first_seen)) fail(`domains.json: ${e.domain} first_seen is not a date`);
   if (e.last_seen !== null && !DATE.test(e.last_seen)) fail(`domains.json: ${e.domain} last_seen is not a date`);
   if (![true, false, null].includes(/** @type {any} */ (e.mx))) fail(`domains.json: ${e.domain} mx must be true, false or null`);
-}
-
-// A domain whose mail goes to a paid organization host needs a sighting on a throwaway service.
-const paidHosts = readPaidHosts();
-const byId = new Map(sources.map(s => [s.id, s]));
-for (const e of release.domains) {
-  const named = e.sources.map(id => byId.get(id)).filter(s => s !== undefined);
-  if (heldForPaidHost(e.domain, named, paidHosts)) fail(`domains.json: ${e.domain} uses ${paidHosts.get(e.domain)?.host} and no watching source saw it`);
 }
 
 // observations.tsv: known services, real dates, and no email addresses anywhere.
@@ -94,7 +111,7 @@ for (const o of readObservations()) {
   if (!/^https?:\/\//.test(o.evidence)) fail(`observations.tsv: evidence must be a URL: ${o.domain}`);
 }
 const ADDRESS = /[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}/i;
-for (const file of ['observations.tsv', 'services.yml', 'domains.json', 'domains.txt']) {
+for (const file of ['observations.tsv', 'services.yml', 'mailservers.yml', 'domains.json', 'domains.txt']) {
   const hit = readFileSync(repoPath(file), 'utf8').match(ADDRESS);
   if (hit) fail(`${file} contains something that looks like an email address: ${hit[0]}`);
 }
@@ -104,4 +121,4 @@ if (problems.length) {
   for (const p of problems.slice(0, 200)) console.error(`- ${p}`);
   process.exit(1);
 }
-console.log(`OK: ${list.length.toLocaleString('en-US')} domains, ${allowlist.size} allowlisted, ${relays.size} relay domains, ${services.length} services.`);
+console.log(`OK: ${list.length.toLocaleString('en-US')} domains, ${allowlist.size} allowlisted, ${relays.size} relay domains, ${services.length} services, ${claimed.size} mail servers.`);

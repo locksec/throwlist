@@ -21,21 +21,76 @@ work.gd
 ze.cx
 
 // FreeDNS (afraid.org)
+bot.nu
 chickenkiller.com
 mooo.com
+mooo.info
+my.to
+soon.it
 uk.to
+undo.it
 us.to
 
 // ChangeIP
 25u.com
+2waky.com
+3-a.net
 4pu.com
+acmetoy.com
+almostmy.com
+americanunfinished.com
+changeip.net
+ddns.info
+ddns.me.uk
+dns-stuff.com
+dns04.com
+esmtp.biz
 ezua.com
+faqserv.com
+ftpserver.biz
+gettrials.com
+jkub.com
+jungleheart.com
+justdied.com
+lflink.com
+lflinkup.com
+longmusic.com
+mefound.com
+mrbonus.com
+mysecondarydns.com
+ns01.us
+ns02.biz
+ns02.info
+ns3.name
+onedumb.com
+onmypc.info
+organiccrap.com
+port25.biz
+proxydns.com
+sendsmtp.com
+toythieves.com
+wikaba.com
+x24hr.com
+xxuz.com
+youdontcare.com
 zyns.com
+zzux.com
+
+// The free Korean subdomain hosts run by one operator
+n-e.kr
+o-r.kr
+p-e.kr
+r-e.kr
+uy.to
+ze.am
 
 // Free subdomain hosts found in the first release's review: their listed subdomains
 // belong to different services
 biz.st
+nx.kg
+pro.bd
 qd.je
+sld.tw
 
 // YDNS
 ydns.eu
@@ -49,6 +104,8 @@ v6.rocks
 
 // InfinityFree and Hostinger free hosting
 42web.io
+ezyro.com
+free.nf
 pe.hu
 rf.gd
 

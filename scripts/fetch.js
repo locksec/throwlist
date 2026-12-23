@@ -1,12 +1,15 @@
-// Downloads each open-source list into cache/ and refreshes the Public Suffix List.
-// Writes cache/manifest.json saying which sources were read, for scripts/build.js.
+// Downloads each open-source list into cache/, refreshes the Public Suffix List, and gets a
+// ranking of popular sites. Writes cache/manifest.json saying which sources were read. A
+// download that fails is recorded there, not fatal: scripts/gate.js decides what it means.
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { loadSources } from '../src/config.js';
 import { botFetch } from '../src/http.js';
 import { repoPath } from '../src/paths.js';
 
 const PSL_URL = 'https://publicsuffix.org/list/public_suffix_list.dat';
+const POPULAR_URL = 'https://tranco-list.eu/top-1m.csv.zip';
 
 mkdirSync(repoPath('cache'), { recursive: true });
 
@@ -46,4 +49,19 @@ if (psl.file && psl.bytes && psl.bytes > 100_000) {
   console.log(`public suffix list   ${psl.bytes} bytes`);
 } else {
   console.log(`public suffix list   kept the current copy (${psl.error ?? 'answer too small'})`);
+}
+
+// An old ranking must not pass for today's, so a failed download leaves none.
+const popular = repoPath('cache', 'popular.csv');
+rmSync(popular, { force: true });
+try {
+  const res = await botFetch(POPULAR_URL);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const zip = repoPath('cache', 'popular.zip');
+  writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
+  const csv = execFileSync('unzip', ['-p', zip], { maxBuffer: 1 << 28 });
+  writeFileSync(popular, csv);
+  console.log(`popular sites        ${csv.length} bytes`);
+} catch (err) {
+  console.log(`popular sites        failed: ${err instanceof Error ? err.message : err}`);
 }

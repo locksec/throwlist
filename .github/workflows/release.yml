@@ -1,8 +1,9 @@
 name: Release
 
 # Tags each change to the published files on main as a release named by the date the list
-# was built, such as v2026.10.08. A later change built on the same date, such as a monthly
-# MX check, gets v2026.10.08.2.
+# was built, such as v2026.10.08. A later change built on the same date gets v2026.10.08.2.
+# release.json names the release and each file's SHA-256, so a site that follows the latest
+# release can tell that it changed and that the download is whole.
 
 on:
   push:
@@ -33,9 +34,11 @@ jobs:
             tag="$base.$n"
             n=$((n + 1))
           done
-          if [ "$tag" = "$base" ]; then
-            notes=$(awk -v h="## $base" '$0 == h {seen=1; next} /^## /{if (seen) exit} seen' CHANGELOG.md | sed '/./,$!d')
-          fi
+          for heading in "$tag" "$base"; do
+            notes=$(awk -v h="## $heading" '$0 == h {seen=1; next} /^## /{if (seen) exit} seen' CHANGELOG.md | sed '/./,$!d')
+            [ -z "$notes" ] || break
+          done
+          node scripts/release-info.js "$tag" > release.json
           gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" \
             --notes "${notes:-$count domains.}" \
-            domains.txt domains.json allowlist.txt relays.txt
+            domains.txt domains.json allowlist.txt relays.txt release.json

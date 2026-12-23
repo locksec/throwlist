@@ -1,41 +1,70 @@
+import { daysBetween, maxDate, minDate } from './dates.js';
 import { compareDomains, findSelfOrParent, normalize, selfAndParents } from './domain.js';
-import { heldForPaidHost } from './paidhosts.js';
+import { serviceBehind } from './mailservers.js';
+import { hasProviderName } from './popular.js';
 
 /**
- * Education and government suffixes (`edu`, `ac.uk`, `edu.sg`, `gov.br` and so on). Their
- * domains belong to institutions with real, lasting mailboxes, so a domain under one is
- * listed only on a direct source's word.
+ * How long a sighting counts. Throwaway domains expire and are bought by businesses and
+ * people, so an old sighting says what a domain was, not what it is.
  */
-const INSTITUTIONAL = /^(edu|gov|mil)$|(^|\.)(edu|gov|mil|ac|gob|gouv|govt|sch|k12)\.[a-z.-]+$/;
+export const SEEN_DAYS = 30;
 
 /**
  * @typedef {import('./config.js').Source} Source
  * @typedef {import('./parse.js').Seen} Seen
  * @typedef {import('./parse.js').SourceData} SourceData
  * @typedef {import('./psl.js').Psl} Psl
+ * @typedef {import('./mx.js').Answer} Answer
+ */
+
+/**
+ * Why a domain is on the list:
+ * - `mail`: its mail goes to a server a throwaway service runs (mailservers.yml).
+ * - `seen`: a throwaway service was seen handing it out in the last 30 days.
+ * - `site`: it is a throwaway service's own site, reviewed by hand (`list: true` in services.yml).
+ * @typedef {'mail' | 'seen' | 'site'} Proof
  */
 
 /**
  * A listed domain as published in domains.json.
  * @typedef {object} Entry
  * @property {string} domain
- * @property {string[]} sources Ids from sources.yml that list it.
+ * @property {Proof} proof
+ * @property {string | null} mail_service The throwaway service that receives its mail, when that is known.
+ * @property {string[]} sources Ids from sources.yml that name it.
  * @property {string[]} services Services Throwlist itself saw it on.
  * @property {string} first_seen Earliest date any source gives, or the day Throwlist first listed it.
- * @property {string | null} last_seen Latest date it was seen on a throwaway service; null when only lists name it.
- * @property {boolean | null} mx Whether it had mail servers at the last MX check; null before its first check.
+ * @property {string | null} last_seen Latest date it was seen on a throwaway service; null when never.
+ * @property {boolean | null} mx Whether it had mail servers at the last check; null when DNS never answered.
  */
 
 /**
  * @typedef {object} MergeInput
  * @property {Source[]} sources
  * @property {Map<string, SourceData>} current Data read this run, by source id. A source missing here failed to load.
+ * @property {Map<string, string>} [undated] Source id -> the day a watching source that gives no dates last changed.
  * @property {Map<string, Entry>} previous The last release's entries.
  * @property {Map<string, string>} allowlist Domain -> provider.
  * @property {Map<string, string>} relays Domain -> relay service.
  * @property {Psl} psl
  * @property {string} today ISO date.
- * @property {import('./paidhosts.js').PaidHosts} [paidHosts] Domains whose mail goes to a paid organization host.
+ * @property {Map<string, Answer>} mail Domain -> its mail servers.
+ * @property {Map<string, Answer>} [addresses] Mail server -> its addresses.
+ * @property {Map<string, string[]>} [wildcards] Parent domain -> the mail servers of any subdomain, even one never created.
+ * @property {import('./mailservers.js').ThrowawayServers} servers
+ * @property {Set<string>} [sites] Services' own domains to list.
+ * @property {Set<string>} [services] Every watched service's host. One may be a popular site.
+ * @property {Map<string, number>} [ranks] Popular domains and their rank.
+ */
+
+/**
+ * Why a named domain is not listed.
+ * - `no proof`: it has mail, but nothing shows a throwaway service uses it today.
+ * - `no mail`: it has no mail servers, so nobody can receive a sign-up mail there.
+ * - `no answer`: DNS did not answer and it was not listed before.
+ * - `popular`, `provider name`: it has proof, but a person must look first.
+ * - `subdomain only`: only a subdomain goes to a throwaway server; its own mail goes elsewhere.
+ * @typedef {'no proof' | 'no mail' | 'no answer' | 'popular' | 'provider name' | 'subdomain only'} HeldReason
  */
 
 /**
@@ -43,83 +72,73 @@ const INSTITUTIONAL = /^(edu|gov|mil)$|(^|\.)(edu|gov|mil|ac|gob|gouv|govt|sch|k
  * @property {Map<string, Entry>} listed
  * @property {Map<string, string>} removed Domain -> why it left the list.
  * @property {string[]} added
- * @property {string[]} held Domains only second-source lists name, and either one family names or the domain is under an education or government suffix.
+ * @property {Map<string, HeldReason>} held Domains a source names that are not listed.
  * @property {Map<string, string>} allowlisted Domain -> provider, for domains a source named.
  * @property {Map<string, string>} relayed Domain -> relay service, for domains a source named.
- * @property {string[]} paidHost Domains held back because their mail goes to a paid organization host and no watching source saw them.
  * @property {string[]} redundant Domains dropped because a parent is listed.
  * @property {Map<string, string>} rejected Raw entry -> reason.
  * @property {Map<string, number>} counts Valid domains read from each source.
  */
 
 /**
- * Combines every source into the published list.
- * @param {MergeInput} input
- * @returns {MergeResult}
+ * Every valid domain the sources name, plus everything listed last time, so a domain is
+ * judged on its proof whether or not a list still carries it.
+ * @param {Pick<MergeInput, 'sources' | 'current' | 'previous' | 'psl'> & { sites?: Iterable<string> }} input
  */
-export function merge({ sources, current, previous, allowlist, relays, psl, today, paidHosts = new Map() }) {
-  const byId = new Map(sources.map(s => [s.id, s]));
-  /** @type {Map<string, { present: Map<string, Seen>, retained: Set<string> }>} */
-  const candidates = new Map();
+export function candidates({ sources, current, previous, psl, sites = [] }) {
+  /** @type {Map<string, Map<string, Seen>>} Domain -> source id -> what it says. */
+  const named = new Map();
   /** @type {Map<string, string>} */
   const rejected = new Map();
   /** @type {Map<string, number>} */
   const counts = new Map();
-
-  /** @param {string} d */
-  const candidate = d => {
-    let c = candidates.get(d);
-    if (!c) candidates.set(d, (c = { present: new Map(), retained: new Set() }));
-    return c;
-  };
-
   for (const source of sources) {
     const data = current.get(source.id);
     if (!data) continue;
     let valid = 0;
     for (const [raw, seen] of data) {
       const d = normalize(raw);
-      if (!d) {
-        rejected.set(raw, 'not a valid domain');
-        continue;
-      }
-      if (!psl.knownTld(d)) {
-        rejected.set(raw, 'unknown top-level domain');
-        continue;
-      }
-      if (psl.isSuffix(d)) {
-        rejected.set(raw, 'a public suffix');
+      const why = !d ? 'not a valid domain' : !psl.knownTld(d) ? 'unknown top-level domain' : psl.isSuffix(d) ? 'a public suffix' : null;
+      if (!d || why) {
+        rejected.set(raw, /** @type {string} */ (why));
         continue;
       }
       valid++;
-      const c = candidate(d);
-      const prior = c.present.get(source.id);
-      c.present.set(source.id, prior ? combine(prior, seen) : seen);
+      const by = named.get(d) ?? new Map();
+      const prior = by.get(source.id);
+      named.set(d, by.set(source.id, prior ? combine(prior, seen) : seen));
     }
     counts.set(source.id, valid);
   }
+  for (const d of [...previous.keys(), ...sites]) if (!named.has(d) && !psl.isSuffix(d)) named.set(d, new Map());
+  return { named, rejected, counts };
+}
 
-  // A source that failed to load keeps what it listed last time. A source that dropped a
-  // domain keeps it only when it is marked keep_removed.
-  for (const entry of previous.values()) {
-    for (const id of entry.sources) {
-      const source = byId.get(id);
-      if (!source || (current.has(id) && !source.keep_removed)) continue;
-      const c = candidate(entry.domain);
-      if (!c.present.has(id)) c.retained.add(id);
-    }
-  }
+/**
+ * Combines every source into the published list. The sources only say which domains to look
+ * at; a domain is listed on proof that it is throwaway today.
+ * @param {MergeInput} input
+ * @returns {MergeResult}
+ */
+export function merge({ sources, current, undated = new Map(), previous, allowlist, relays, psl, today, mail, addresses, wildcards = new Map(), servers, sites = new Set(), services = new Set(), ranks = new Map() }) {
+  const watching = new Set(sources.filter(s => s.observed).map(s => s.id));
+  /** A list that could not be read this run is still credited with what it named last time. */
+  const unread = new Set(sources.filter(s => !current.has(s.id)).map(s => s.id));
+  const { named, rejected, counts } = candidates({ sources, current, previous, psl, sites });
+  for (const p of wildcards.keys()) if (!named.has(p) && !psl.isSuffix(p)) named.set(p, new Map());
 
-  /** @type {Map<string, Entry>} */
-  const listed = new Map();
   /** @type {Map<string, string>} */
   const allowlisted = new Map();
   /** @type {Map<string, string>} */
   const relayed = new Map();
-  const held = [];
-  const paidHost = [];
+  /** @type {Map<string, Entry>} */
+  const listed = new Map();
+  /** @type {Map<string, HeldReason>} */
+  const held = new Map();
+  /** Services whose own site or a name above it is popular, such as kuku.lu for m.kuku.lu. */
+  const known = new Set([...services].flatMap(s => selfAndParents(s)));
 
-  for (const [d, c] of candidates) {
+  for (const [d, by] of named) {
     const relay = findSelfOrParent(d, relays);
     if (relay) {
       relayed.set(d, /** @type {string} */ (relays.get(relay)));
@@ -130,53 +149,67 @@ export function merge({ sources, current, previous, allowlist, relays, psl, toda
       allowlisted.set(d, /** @type {string} */ (allowlist.get(allowed)));
       continue;
     }
-    const ids = [...new Set([...c.present.keys(), ...c.retained])];
-    const named = ids.map(id => /** @type {Source} */ (byId.get(id)));
-    const direct = named.some(s => s.trust === 'direct');
-    const families = new Set(named.filter(s => s.trust === 'second').map(s => s.family));
-    if (!direct && (families.size < 2 || INSTITUTIONAL.test(psl.suffix(d)))) {
-      held.push(d);
+    const prev = previous.get(d);
+    const entry = toEntry(d, by, prev, { watching, undated, today, unread });
+    const hosts = mail.get(d) ?? null;
+    // Without an answer, a domain listed on its mail servers keeps that proof until the next run.
+    // A domain with no mail of its own is throwaway when all its subdomains are.
+    const effective = hosts?.length === 0 ? wildcards.get(d) ?? hosts : hosts;
+    entry.mail_service = effective ? serviceBehind(servers, effective, addresses) : prev?.mail_service ?? null;
+    entry.mx = hosts ? hosts.length > 0 : prev?.mx ?? null;
+
+    const seen = entry.last_seen !== null && daysBetween(entry.last_seen, today) <= SEEN_DAYS;
+    /** @type {Proof | null} */
+    const proof = entry.mail_service ? 'mail' : seen ? 'seen' : sites.has(d) ? 'site' : null;
+    if (!proof) {
+      held.set(d, hosts === null ? 'no answer' : hosts.length ? 'no proof' : 'no mail');
       continue;
     }
-    if (heldForPaidHost(d, named, paidHosts)) {
-      paidHost.push(d);
-      continue;
+    if (hasProviderName(d)) held.set(d, 'provider name');
+    else if (ranks.has(d) && !known.has(d)) held.set(d, 'popular');
+    else listed.set(d, { ...entry, proof });
+  }
+
+  // YOPmail and others lend out a subdomain of somebody's own domain, and some lists record
+  // the whole domain. Its owner's mail goes elsewhere, so only the subdomain is throwaway.
+  const lent = new Set();
+  for (const [d, e] of listed) if (e.proof === 'mail') for (const p of selfAndParents(d).slice(1)) lent.add(p);
+  for (const [d, e] of [...listed]) {
+    if (e.proof === 'seen' && e.mx && lent.has(d)) {
+      listed.delete(d);
+      held.set(d, 'subdomain only');
     }
-    listed.set(d, toEntry(d, c, previous.get(d), byId, today));
   }
 
   // A subdomain adds nothing when its parent is listed: sites match parents anyway.
   const redundant = [];
-  for (const d of [...listed.keys()]) {
-    if (selfAndParents(d).slice(1).some(p => listed.has(p))) {
-      listed.delete(d);
-      redundant.push(d);
-    }
+  for (const [d, e] of [...listed]) {
+    const parent = selfAndParents(d).slice(1).filter(p => listed.has(p)).pop();
+    if (!parent) continue;
+    listed.delete(d);
+    redundant.push(d);
+    // A parent no list names is there because of its subdomains, so it carries their sources.
+    const p = /** @type {Entry} */ (listed.get(parent));
+    if (!named.get(parent)?.size) p.sources = [...new Set([...p.sources, ...e.sources])].sort();
   }
 
-  const added = [...listed.keys()].filter(d => !previous.has(d)).sort(compareDomains);
   /** @type {Map<string, string>} */
   const removed = new Map();
-  const heldSet = new Set(held);
-  const paidHostSet = new Set(paidHost);
   const redundantSet = new Set(redundant);
   for (const d of previous.keys()) {
     if (listed.has(d)) continue;
-    if (allowlisted.has(d) || findSelfOrParent(d, allowlist)) removed.set(d, `allowlisted (${allowlist.get(/** @type {string} */ (findSelfOrParent(d, allowlist)))})`);
-    else if (relayed.has(d) || findSelfOrParent(d, relays)) removed.set(d, `relay service (${relays.get(/** @type {string} */ (findSelfOrParent(d, relays)))})`);
+    if (allowlisted.has(d)) removed.set(d, `allowlisted (${allowlisted.get(d)})`);
+    else if (relayed.has(d)) removed.set(d, `relay service (${relayed.get(d)})`);
     else if (redundantSet.has(d)) removed.set(d, 'a parent domain is now listed');
-    else if (heldSet.has(d)) removed.set(d, 'only one community list still names it');
-    else if (paidHostSet.has(d)) removed.set(d, `its mail is now hosted by ${paidHosts.get(d)?.host} and no service was seen handing it out`);
-    else if (psl.isSuffix(d)) removed.set(d, 'now a public suffix');
-    else removed.set(d, 'no source names it any more');
+    else if (held.has(d)) removed.set(d, HELD[/** @type {HeldReason} */ (held.get(d))]);
+    else removed.set(d, 'now a public suffix');
   }
 
   return {
     listed: new Map([...listed].sort(([a], [b]) => compareDomains(a, b))),
     removed,
-    added,
-    held: held.sort(compareDomains),
-    paidHost: paidHost.sort(compareDomains),
+    added: [...listed.keys()].filter(d => !previous.has(d)).sort(compareDomains),
+    held,
     allowlisted,
     relayed,
     redundant: redundant.sort(compareDomains),
@@ -185,55 +218,48 @@ export function merge({ sources, current, previous, allowlist, relays, psl, toda
   };
 }
 
+/** The held reasons in words, for the report. @type {Record<HeldReason, string>} */
+export const HELD = {
+  'no proof': 'has mail, but nothing shows a throwaway service uses it today',
+  'no mail': 'has no mail servers',
+  'no answer': 'DNS did not answer',
+  popular: 'a popular site; a person must look first',
+  'provider name': "a mail provider's own name; a person must look first",
+  'subdomain only': 'only its subdomain is throwaway',
+};
+
 /**
  * @param {Seen} a
  * @param {Seen} b
  * @returns {Seen}
  */
-function combine(a, b) {
-  return {
-    first: minDate(a.first, b.first),
-    last: maxDate(a.last, b.last),
-    services: [...new Set([...(a.services ?? []), ...(b.services ?? [])])].sort(),
-  };
-}
+const combine = (a, b) => ({
+  first: minDate(a.first, b.first) ?? undefined,
+  last: maxDate(a.last, b.last) ?? undefined,
+  services: [...new Set([...(a.services ?? []), ...(b.services ?? [])])].sort(),
+});
 
 /**
  * @param {string} domain
- * @param {{ present: Map<string, Seen>, retained: Set<string> }} c
+ * @param {Map<string, Seen>} by
  * @param {Entry | undefined} prev
- * @param {Map<string, Source>} byId
- * @param {string} today
- * @returns {Entry}
+ * @param {{ watching: Set<string>, undated: Map<string, string>, today: string, unread: Set<string> }} context
+ * @returns {Omit<Entry, 'proof'>}
  */
-function toEntry(domain, c, prev, byId, today) {
+function toEntry(domain, by, prev, { watching, undated, today, unread }) {
   let first = prev?.first_seen ?? today;
   let last = prev?.last_seen ?? null;
   /** @type {Set<string>} */
   const services = new Set();
-  for (const [id, seen] of c.present) {
-    first = /** @type {string} */ (minDate(first, seen.first && seen.first <= today ? seen.first : undefined));
-    if (byId.get(id)?.observed) last = maxDate(last ?? undefined, seen.last ?? today) ?? null;
+  for (const [id, seen] of by) {
+    if (seen.first && seen.first <= today) first = /** @type {string} */ (minDate(first, seen.first));
+    if (watching.has(id)) {
+      // A source without dates is only as fresh as its last change. A date in the future is a mistake.
+      const day = seen.last ?? undated.get(id);
+      if (day && day <= today) last = maxDate(last, day) ?? null;
+    }
     for (const s of seen.services ?? []) services.add(s);
   }
-  return {
-    domain,
-    sources: [...new Set([...c.present.keys(), ...c.retained])].sort(),
-    services: [...services].sort(),
-    first_seen: first,
-    last_seen: last,
-    mx: prev?.mx ?? null,
-  };
+  const sources = [...by.keys(), ...(prev?.sources ?? []).filter(id => unread.has(id))].sort();
+  return { domain, mail_service: null, sources, services: [...services].sort(), first_seen: first, last_seen: last, mx: null };
 }
-
-/**
- * @param {string | undefined} a
- * @param {string | undefined} b
- */
-const minDate = (a, b) => (!a ? b : !b ? a : a < b ? a : b);
-
-/**
- * @param {string | undefined} a
- * @param {string | undefined} b
- */
-const maxDate = (a, b) => (!a ? b : !b ? a : a > b ? a : b);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadPsl, parsePsl } from '../src/psl.js';
+import { loadPsl, parentsOf, parsePsl } from '../src/psl.js';
 
 const psl = parsePsl(`
 // ===BEGIN ICANN DOMAINS===
@@ -44,4 +44,16 @@ test('the repository copy guards real suffixes', () => {
   for (const suffix of ['com', 'co.uk', 'com.au', 'github.io', 'edu.pl', 'mooo.com', 'us.to']) assert.equal(real.isSuffix(suffix), true, suffix);
   assert.equal(real.registrable('throwaway.mooo.com'), 'throwaway.mooo.com');
   for (const domain of ['mailinator.com', 'example.co.uk', 'notatka.edu.pl']) assert.equal(real.isSuffix(domain), false, domain);
+});
+
+test("lists a subdomain's parents up to the domain someone registered", () => {
+  assert.deepEqual(parentsOf('x7.mail.example.co.uk', psl), ['mail.example.co.uk', 'example.co.uk']);
+  assert.deepEqual(parentsOf('example.co.uk', psl), []);
+  assert.deepEqual(parentsOf('co.uk', psl), []);
+});
+
+test('treats the shared subdomain hosts as public suffixes', () => {
+  const real = loadPsl();
+  for (const host of ['mooo.com', 'undo.it', 'p-e.kr', 'longmusic.com']) assert.equal(real.isSuffix(host), true, host);
+  assert.deepEqual(parentsOf('someone.mooo.com', real), []);
 });

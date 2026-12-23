@@ -5,36 +5,38 @@ anyone can open for a few minutes without signing up. Sites use it to refuse tho
 addresses at sign-up, where a throwaway inbox usually means a second free trial, a fake
 account or abuse.
 
-It combines the best open-source lists with domains Throwlist collects itself from the
-throwaway email services, and it records where and when each domain was seen. It is
-published as plain text files in a public GitHub repository, and every change to the
-list is a pull request.
+It is a safety net. It lists only domains proven to be throwaway today, and would rather
+miss one than refuse a real person. The open-source lists and Throwlist's own collection
+say which domains to look at; proof decides which are listed. It is published as plain
+text files in a public GitHub repository, and every change to the list is a pull request.
 
 ## Why
 
-- **The open lists differ.** Curated lists are accurate but slow to catch new domains;
-  large automated lists are fast but include real providers by mistake. A sign-up form
-  needs both: new throwaway domains quickly, and no real person refused.
+- **The open lists name real companies.** They only grow. A domain that was throwaway in
+  2015 and belongs to a law firm now is still on most of them, and they copy from each
+  other, so several lists agreeing proves little. A review on 2026-12-23 found at least
+  128 working organizations on Throwlist itself, every one named by at least two lists.
 - **Throwaway services add domains all the time.** A web search for "temp email" returns
   dozens of services, many of which rotate through new domains weekly. Watching the
   services directly finds those domains before any list does.
-- **The first user is UnApply.io,** which refuses throwaway addresses at sign-up and
-  sign-in. Other projects can use the same list.
+- **A blocklist mistake is invisible.** The person refused at sign-up leaves, and nobody
+  hears about it. A throwaway address that slips through costs a free trial.
 
 ## Principles
 
 1. **No real person refused.** A domain that hosts real, lasting mailboxes is never on the
-   list. The allowlist always wins over every source.
-2. **Every domain has evidence.** Each entry records which sources or services it came
-   from, and when it was first and last seen.
+   list. The allowlist always wins, over every source and every proof.
+2. **Every domain has proof, checked again every week.** No list, however careful, puts a
+   domain on Throwlist by itself. When the proof goes, the domain comes off.
 3. **Domains only.** The repository holds domain names and the public pages they were seen
    on. Never an email address, an inbox's contents, or anything about the people who use
    a site that consumes the list.
 4. **Polite collection.** Robots rules and each service's terms are respected, every
    request identifies itself, and nothing is collected by getting around a bot check.
 5. **Checked changes.** Nothing changes the published list without a pull request that passes
-   the checks. A usual update merges by itself; an unusual one waits for a maintainer. (Until
-   2026-12-23 a maintainer merged each one, and twelve updates waited from October.)
+   the checks. A usual update merges by itself; an unusual one waits for a maintainer.
+6. **Nothing fails quietly.** A source that stops, a reader that breaks or an update that
+   waits reaches a person through an issue.
 
 ## What counts as a throwaway domain
 
@@ -49,9 +51,9 @@ the address stops working.
   Tuta and the like), whatever any source says.
 - **Lasting forwarding and alias services** (Apple Hide My Email, Firefox Relay,
   DuckDuckGo Email Protection, SimpleLogin, addy.io, Proton Pass, 33mail, Fastmail masked
-  email). They forward to a real, lasting inbox and protect people's privacy. They are
-  published in a separate file, `relays.txt`, so a site can decide for itself; the main
-  list never includes them.
+  email, Burner Mail, MySudo). They forward to a real, lasting inbox and protect people's
+  privacy. They are published in a separate file, `relays.txt`, so a site can decide for
+  itself; the main list never includes them.
 - Public suffixes themselves (`co.uk`, `com.au`): a listed domain must be a registrable
   domain or a subdomain of one. Free subdomain and dynamic DNS hosts missing from the
   Public Suffix List (`mooo.com`, `us.to`) are treated as public suffixes too, in
@@ -62,22 +64,16 @@ the address stops working.
 
 ### Open-source lists
 
-Merged on every refresh. Each source's license is recorded in `sources.yml` and its notice
+Read on every refresh. Each source's license is recorded in `sources.yml` and its notice
 kept in `NOTICE`; a source is used only if its license allows redistribution.
 
-| Source | License | Trust | Character |
+| Source | License | A sighting counts as proof | Character |
 | --- | --- | --- | --- |
-| [disposable-email-domains/disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains) | CC0 | On its own | About 9,200 domains, reviewed by hand; each addition needs proof |
-| [7c/fakefilter](https://github.com/7c/fakefilter) | BSD-3-Clause | On its own | Automated daily from watched services, with first and last seen dates |
-| [disposable/disposable-email-domains](https://github.com/disposable/disposable-email-domains), its own crawls | MIT | On its own | Domains its crawlers read from throwaway services, taken from its per-domain source map |
-| [disposable/disposable-email-domains](https://github.com/disposable/disposable-email-domains), the other lists it compiles | MIT | Needs a second source | throwaway.cloud and smaller lists, skipping the ones Throwlist reads directly |
-| [FGRibreau/mailchecker](https://github.com/FGRibreau/mailchecker), [wesbos/burner-email-providers](https://github.com/wesbos/burner-email-providers), [unkn0w/disposable-email-domain-list](https://github.com/unkn0w/disposable-email-domain-list) | MIT | Needs a second source | Large community lists that overlap heavily, so they count as one family |
-
-A "needs a second source" domain is listed only when a source from another family, or a
-source trusted on its own, agrees. Sources that copy from each other share a family, so a
-copy never counts as a second opinion. The larger aggregations (ivolo, tompec,
-valid_email2) were left out: they are mostly copies of the lists above, and the strict
-list from disposable/disposable includes Outlook, Hotmail and Proton.
+| [disposable-email-domains/disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains) | CC0 | No | Reviewed by hand until 2026, now mostly automatic additions |
+| [7c/fakefilter](https://github.com/7c/fakefilter) | BSD-3-Clause | Yes | Automated daily from watched services, with first and last seen dates |
+| [disposable/disposable-email-domains](https://github.com/disposable/disposable-email-domains), its own crawls | MIT | Yes | Domains its crawlers read from throwaway services, taken from its per-domain source map |
+| [disposable/disposable-email-domains](https://github.com/disposable/disposable-email-domains), the other lists it compiles | MIT | No | throwaway.cloud and smaller lists, skipping the ones Throwlist reads directly |
+| [FGRibreau/mailchecker](https://github.com/FGRibreau/mailchecker), [wesbos/burner-email-providers](https://github.com/wesbos/burner-email-providers), [unkn0w/disposable-email-domain-list](https://github.com/unkn0w/disposable-email-domain-list) | MIT | No | Large community lists that copy from each other |
 
 ### Our own collection
 
@@ -107,84 +103,102 @@ Throwlist watches the throwaway email services directly.
    accounts, send email, read inbox contents, or visit a service more than once per run.
    Each request carries `ThrowlistBot/<version> (+https://github.com/locksec/throwlist)`.
 
-## Merging
+## Proof
+
+A named domain is listed when one of these holds today. `domains.json` says which.
+
+1. **`mail`: its mail goes to a throwaway service's server.** `mailservers.yml` names the
+   servers throwaway services run, each added by hand after checking that no ordinary
+   site's mail goes there. A domain counts when its MX record names one of them, or names a
+   server at the same address, since many services give each domain its own server name on
+   one machine. Only the domain's owner can set this, so nobody can get a real domain
+   listed by naming it somewhere.
+2. **`seen`: a throwaway service was seen handing it out in the last 30 days,** by
+   Throwlist's own collection or by a source that watches the services. A source that gives
+   no dates counts from the day its content last changed.
+3. **`site`: it is a throwaway service's own domain,** marked `own` in `services.yml` by a
+   person. Only for sites whose whole purpose is throwaway mail.
+
+A domain with proof still waits for a person when it is among the 100,000 most popular
+sites and is not a known throwaway service, or when it carries a mail provider's own name.
+
+**Subdomains.** Some owners send the mail of every subdomain to a throwaway service, and
+lists fill with thousands of random ones. The update asks about a made-up name under each
+such domain. When that goes to a throwaway server too, and the domain takes no mail of its
+own, the domain is listed in place of its subdomains. When only one subdomain was lent to
+a throwaway service, as YOPmail's helpers do, only that subdomain is listed.
+
+**What proof leaves out.** A dead throwaway domain has no mail servers, so it is not
+listed; nobody can receive a sign-up mail there, and a site that checks for mail servers
+refuses it anyway. A service that rents ordinary mailboxes for its domains, or hides
+behind a large mail host, is caught only by a sighting.
+
+## Building the list
 
 1. **Normalize** every entry: lowercase, trim, strip a leading `*.` or `.`, convert
    international names to their ASCII form, drop anything that is not a valid domain.
 2. **Guard** against the public suffix list and `data/shared_suffixes.txt`: a public
    suffix or an unknown top-level domain is never listed.
-3. **Combine** sources with their evidence: sources, first seen, last seen.
-4. **Apply the allowlist,** which removes a domain and its subdomains whatever its
-   sources say, and move relay services to `relays.txt`.
-5. **Hold back** domains that only one family of "needs a second source" sources names,
-   and those sources' domains under education or government suffixes (`edu.sg`,
-   `ac.uk`), which only a source trusted on its own can list.
-6. **Hold back** domains whose mail, at the last MX check, goes to Google Workspace,
-   Microsoft 365, iCloud, Proton or a similar paid host, unless a watching source
-   (FakeFilter, the aggregator's crawls, Throwlist) saw a throwaway service hand them out.
-   Throwaway domains change hands, and these most likely belong to a business or a
-   person now. They are kept in `data/paid_mail_hosts.tsv`.
-7. **Leave out** subdomains of listed domains, since sites check parents anyway.
-8. **Report** what changed: domains added and removed, by source, with a sample of each,
-   and new domains that borrow a real provider's name.
+3. **Apply the allowlist,** which removes a domain and its subdomains whatever the proof,
+   and move relay services to `relays.txt`.
+4. **Look for proof** for every domain a source names and every domain already listed.
+5. **Leave out** subdomains of listed domains, since sites check parents anyway.
+6. **Report** what changed and why each removed domain lost its place, new domains that
+   borrow a real provider's name, and mail servers that may belong to a throwaway service.
 
-If a source fails to download, or shrinks by more than 30% since the last release, its
-domains carry over from the last release and the report says so.
-
-A domain stays listed when it stops appearing on a service, since old throwaway domains
-often keep accepting mail. Its last-seen date says how fresh it is. A monthly DNS check
-records whether each domain still has mail servers (MX records); a domain with none is
-marked, not removed. The same check records paid mail hosts for the hold-back rule above.
+When DNS does not answer for a listed domain, its last proof stands until the next update.
 
 ## What is published
 
 | File | Contents |
 | --- | --- |
 | `domains.txt` | The list: one domain per line, lowercase, ASCII, sorted |
-| `domains.json` | The same domains with sources, first seen, last seen and MX status |
+| `domains.json` | The same domains with their proof, sources, first seen, last seen and MX status |
+| `release.json` | On each release: its name, and the domain count and SHA-256 of each text file |
 | `allowlist.txt` | Domains that are never listed, with a reason for each in `allowlist.yml` |
 | `relays.txt` | Forwarding and alias services, kept apart from the list, from `relays.yml` |
-| `services.yml` | The watched services and how each is read |
+| `mailservers.yml` | The mail servers throwaway services run |
+| `services.yml` | The watched services, how each is read, and their own domains |
 | `observations.tsv` | Domains seen on the watched services, with dates and the page |
 | `sources.yml`, `NOTICE` | The open-source lists used, their licenses and notices |
 | `data/shared_suffixes.txt` | Free subdomain and dynamic DNS hosts treated as public suffixes |
-| `data/paid_mail_hosts.tsv` | Domains whose mail goes to a paid organization host, from the MX check |
+| `data/health.json` | When each source was last read and last changed, to notice one that stopped |
 | `CHANGELOG.md` | Each release: counts added and removed |
 
 **How a site uses it:** a domain is throwaway when it, or any parent domain of it, is in
-`domains.txt` (so `abc.mailinator.com` matches `mailinator.com`). Sites should pin a
-release tag and copy the files into their own repository rather than read GitHub while
-they run, so a GitHub outage or a bad commit never affects their sign-ups.
+`domains.txt` (so `abc.mailinator.com` matches `mailinator.com`). A site should follow the
+latest release: an old copy misses new throwaway domains and keeps refusing people whose
+domain has since come off. It must never depend on GitHub while someone signs up, so it
+keeps a copy with its code, looks for a new release once a day, checks the files against
+`release.json`, refuses a list that looks wrong, and keeps the last good one otherwise.
 
 ## Releases and upkeep
 
-- **Weekly refresh,** run by a scheduled GitHub Action: merge the open sources, read the
-  watched services, open a pull request with the change report, and merge it once the checks pass.
-- **A maintainer reviews** an update that `scripts/gate.js` holds: one that would list a popular
-  site or a mail provider's own name, or change far more than a usual week.
+- **Weekly refresh,** run by a scheduled GitHub Action: read the open sources and the
+  watched services, ask DNS about every named domain, open a pull request with the change
+  report, and merge it once the checks pass.
+- **A maintainer reviews** an update that `scripts/gate.js` holds. It holds one that would
+  list a popular site or a mail provider's own name, add or remove far more than a usual
+  week, drop a well-known throwaway service, or that was built while DNS or most of the
+  sources could not be read.
+- **One issue,** "The weekly update needs a look", carries whatever a person should know: an
+  update that waits, a run that stopped, a source that no longer changes, a crawl that
+  disappeared, a reader that finds nothing, a mail server that is gone. It closes itself.
 - **Each merge is tagged** as a release, named by the date the list was built
-  (`v2026.10.08`). The monthly MX check opens its own pull request the same way.
+  (`v2026.10.08`).
 - **Reports from sites:** a site may report domains it sees often that are not listed
-  (the domain only, never an address). A maintainer checks each one and adds it with
-  evidence.
+  (the domain only, never an address). A maintainer records where it was seen, or adds the
+  service's mail server.
 - **False positives:** an issue or pull request adds the domain to the allowlist with its
   reason; it is removed from the list in the next release.
-
-## Consumers
-
-**UnApply.io** is the first. Its refresh script copies a tagged release's `domains.txt` and
-`allowlist.txt` into its own repository and prints the counts added and removed for review
-before deploy. It refuses a throwaway address at sign-up and sign-in with "Use a permanent
-email address," checks the domain's parent domains, and confirms the domain has mail
-servers.
 
 ## Technology
 
 - Node.js with ES modules, no build step for the published files.
 - Playwright for the headless reads only, once phase 3 starts.
 - Tests run without the network: normalization, the public suffix guard, allowlist
-  precedence, relay separation, "needs a second source", and each service's reader
-  against a saved copy of its page or API answer.
+  precedence, relay separation, each kind of proof, the gate, the health checks, and each
+  service's reader against a saved copy of its page or API answer.
 - GitHub Actions for the weekly refresh and for checks on every pull request.
 
 ## Not in scope
@@ -204,9 +218,11 @@ servers.
    services in 23 languages, 18 with readers.*
 3. **Headless reads** for script-built pages, where terms allow. 72 services build
    their addresses in script.
-4. **Automation:** the weekly pull request, release tags, the monthly MX check. *Done.*
-5. **More sources:** evaluate the larger lists with "needs a second source". *Done.*
-6. **UnApply.io** pins its first release.
+4. **Automation:** the weekly pull request, release tags, merging by itself. *Done.*
+5. **More sources:** the larger lists. *Done.*
+6. **Proof first:** no list can put a domain on Throwlist by itself, and every failure
+   reaches a person. *Done, 2026-12-23.* It replaced "trusted on its own", "needs a second
+   source", the paid mail host rule and the monthly MX check.
 
 ## Measures
 
@@ -215,7 +231,7 @@ servers.
 - **Freshness:** days between a domain first appearing on a watched service and its
   release.
 - **Coverage:** how many of the watched services' current domains are listed.
-- **Evidence:** every listed domain has at least one source or observation with a date.
+- **Proof:** every listed domain has one, no older than the last update.
 
 ## License
 

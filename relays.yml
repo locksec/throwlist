@@ -95,7 +95,14 @@
   source: https://burnermail.io/faq
   domains:
     - nicoric.com
-  notes: The FAQ's example aliases use nicoric.com (hidden by Cloudflare email obfuscation on the page, decoded). Its MX is mail.burnermail.io.
+    - getburner.email
+    - inboxeen.com
+    - mailbeaver.net
+    - maildepot.net
+    - mailingo.net
+    - mailthink.net
+    - slippery.email
+  notes: The FAQ's example aliases use nicoric.com (hidden by Cloudflare email obfuscation on the page, decoded). Its MX is mail.burnermail.io. The next six share that mail server, and slippery.email leads to burnermail.io, checked 2026-12-23.
 - service: Erine.email
   url: https://erine.email
   source: https://erine.email/
@@ -126,6 +133,10 @@
   source: https://sneakemail.com/
   domains:
     - sneakemail.com
+    - liamekaens.com
+    - snkmail.com
+    - snkml.com
+  notes: Every domain's mail goes to mail.sneakemail.com, checked 2026-12-23.
 - service: Bitwarden username generator
   url: https://bitwarden.com/help/generator/
   source: https://bitwarden.com/help/generator/
@@ -133,6 +144,43 @@
   notes: No domains of its own. It creates aliases through SimpleLogin, addy.io, Firefox Relay, Fastmail, Forward Email and DuckDuckGo, all listed above.
 - service: Blur masked email (Abine, now IronVest)
   url: https://ironvest.com
-  notes: Blur's masked addresses forward to the user's real inbox. No live Abine or IronVest page names the domain; it is widely documented as Blur's masking domain and on 2026-10-01 its MX was junkemailfilter.com.
+  notes: Blur's masked addresses forward to the user's real inbox. No live Abine or IronVest page names the domain; it is widely documented as Blur's masking domain and on 2026-10-01 its MX was junkemailfilter.com. The other domains' mail goes to smtp7.opayq.com, checked 2026-12-23.
   domains:
     - opayq.com
+    - blurme.net
+    - maskedmail.net
+    - maskedmails.com
+    - moremobileprivacy.com
+    - mymaskedmail.com
+    - nowbuzzoff.com
+    - oo-mail.net
+- service: MySudo
+  url: https://mysudo.com/
+  source: https://mysudo.com/
+  domains:
+    - mysudo.biz
+    - mysudo.net
+    - mysudomail.com
+    - sudolife.me
+    - sudolife.net
+    - sudomail.biz
+    - sudomail.com
+    - sudomail.net
+    - sudoverse.com
+    - sudoverse.net
+    - sudoweb.net
+    - sudoworld.com
+    - sudoworld.net
+  notes: A paid privacy app whose users keep a phone number and an inbox for each part of their life. All 13 domains share one mail server, checked 2026-12-23.
+- service: ManyMe
+  url: https://manyme.com/
+  source: https://manyme.com/
+  domains:
+    - manyme.com
+- service: MsgSafe
+  url: https://www.msgsafe.io/
+  source: https://www.msgsafe.io/
+  domains:
+    - airmailhub.com
+    - msgsafe.io
+  notes: Encrypted mail and aliases for account holders. Its site announced a transition in 2026.

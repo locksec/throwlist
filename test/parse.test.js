@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { formatObservations, observationsAsSource, parseObservations, recordSightings } from '../src/observations.js';
-import { parseFakefilter, parseLines, parseSourceMap } from '../src/parse.js';
+import { crawlCounts, parseFakefilter, parseLines, parseSourceMap } from '../src/parse.js';
 
 test('parseLines skips comments and blank lines', () => {
   assert.deepEqual([...parseLines('# header\na.com\n\nb.com  # note\n// other\n').keys()], ['a.com', 'b.com']);
@@ -22,6 +22,11 @@ test('parseSourceMap separates crawls from compiled lists and skips copies', () 
   const skip = ['FGRibreau/mailchecker'];
   assert.deepEqual([...parseSourceMap(text, { select: 'crawls', skip }).keys()], ['crawled.com', 'yop.com']);
   assert.deepEqual([...parseSourceMap(text, { select: 'lists', skip }).keys()], ['listed.com']);
+});
+
+test('crawlCounts counts what each crawl found, leaving compiled lists out', () => {
+  const text = 'GeneratorEmail:a.com\nGeneratorEmail:b.com\nhttps://yopmail.com/domain?d=all:yop.com\nhttps://throwaway.cloud/list.txt:listed.com\n';
+  assert.deepEqual([...crawlCounts(text)], [['GeneratorEmail', 2], ['https://yopmail.com/domain?d=all', 1]]);
 });
 
 test('observations round-trip through the TSV format', () => {

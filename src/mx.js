@@ -4,73 +4,76 @@ import { Resolver } from 'node:dns/promises';
 export const DEFAULT_SERVERS = ['1.1.1.1', '8.8.8.8', '9.9.9.9'];
 
 /**
- * Mail hosts that real organizations pay for. A listed domain whose mail goes to one of
- * these is worth a second look: throwaway services run their own mail servers.
- * @type {[RegExp, string][]}
- */
-export const ORGANIZATION_HOSTS = [
-  [/(^|\.)(google|googlemail)\.com$/, 'Google Workspace'],
-  [/\.mail\.protection\.outlook\.com$/, 'Microsoft 365'],
-  [/(^|\.)mimecast\.com$/, 'Mimecast'],
-  [/(^|\.)pphosted\.com$/, 'Proofpoint'],
-  [/(^|\.)barracudanetworks\.com$/, 'Barracuda'],
-  [/(^|\.)messagingengine\.com$/, 'Fastmail'],
-  [/(^|\.)protonmail\.ch$/, 'Proton'],
-  [/(^|\.)mail\.icloud\.com$/, 'iCloud'],
-  [/(^|\.)zoho\.(com|eu|in|jp|com\.au|com\.cn)$/, 'Zoho'],
-];
-
-/**
- * @typedef {{ mx: boolean | null, hosts: string[] }} MxResult
- * `mx` is true with at least one MX record (other than a "null MX", RFC 7505), false when
- * the domain or its MX records do not exist, and null when DNS did not answer.
+ * What DNS said: the names or addresses found, an empty list when there are none, or null
+ * when DNS did not answer, which says nothing either way.
+ * @typedef {string[] | null} Answer
  */
 
+/** @param {unknown} err */
+const nothingThere = err => ['ENODATA', 'ENOTFOUND'].includes(/** @type {{ code?: string }} */ (err).code ?? '');
+
 /**
- * @param {Resolver} resolver
+ * A domain's mail servers, most preferred first. A "null MX" (RFC 7505) counts as none.
+ * @param {Pick<Resolver, 'resolveMx'>} resolver
  * @param {string} domain
- * @returns {Promise<MxResult>}
+ * @returns {Promise<Answer>}
  */
-export async function lookupMx(resolver, domain) {
+export async function lookupMail(resolver, domain) {
   try {
-    const hosts = (await resolver.resolveMx(domain)).map(r => r.exchange.toLowerCase()).filter(h => h && h !== '.');
-    return { mx: hosts.length > 0, hosts };
+    const records = (await resolver.resolveMx(domain)).sort((a, b) => a.priority - b.priority);
+    return [...new Set(records.map(r => r.exchange.toLowerCase().replace(/\.$/, '')).filter(Boolean))];
   } catch (err) {
-    const code = /** @type {{ code?: string }} */ (err).code;
-    return { mx: code === 'ENODATA' || code === 'ENOTFOUND' ? false : null, hosts: [] };
+    return nothingThere(err) ? [] : null;
   }
 }
 
 /**
- * The paid mail host a domain uses, if any.
- * @param {string[]} hosts
- * @returns {string | null}
+ * A mail server's IPv4 addresses.
+ * @param {Pick<Resolver, 'resolve4'>} resolver
+ * @param {string} host
+ * @returns {Promise<Answer>}
  */
-export function organizationHost(hosts) {
-  for (const h of hosts) for (const [re, name] of ORGANIZATION_HOSTS) if (re.test(h)) return name;
-  return null;
+export async function lookupAddresses(resolver, host) {
+  try {
+    return (await resolver.resolve4(host)).sort();
+  } catch (err) {
+    return nothingThere(err) ? [] : null;
+  }
 }
 
 /**
- * Checks many domains with a fixed number in flight.
- * @param {string[]} domains
+ * Asks about many names with a fixed number in flight, sharing them between the resolvers,
+ * and asks once more about any that went unanswered.
+ * @param {Iterable<string>} names
+ * @param {(resolver: Resolver, name: string) => Promise<Answer>} lookup
  * @param {{ servers?: string[], concurrency?: number, onProgress?: (done: number) => void }} [options]
- * @returns {Promise<Map<string, MxResult>>}
+ * @returns {Promise<Map<string, Answer>>}
  */
-export async function checkMx(domains, { servers = DEFAULT_SERVERS, concurrency = 48, onProgress } = {}) {
-  const resolver = new Resolver({ timeout: 4000, tries: 2 });
-  resolver.setServers(servers);
-  /** @type {Map<string, MxResult>} */
+export async function lookupAll(names, lookup, { servers = DEFAULT_SERVERS, concurrency = 120, onProgress } = {}) {
+  // Each resolver starts with a different server, so no single one is asked everything.
+  const resolvers = servers.map((_, i) => {
+    const r = new Resolver({ timeout: 3000, tries: 2 });
+    r.setServers([...servers.slice(i), ...servers.slice(0, i)]);
+    return r;
+  });
+  /** @type {Map<string, Answer>} */
   const results = new Map();
-  let next = 0;
   let done = 0;
-  async function worker() {
-    while (next < domains.length) {
-      const domain = domains[next++];
-      results.set(domain, await lookupMx(resolver, domain));
-      if (++done % 1000 === 0) onProgress?.(done);
-    }
-  }
-  await Promise.all(Array.from({ length: concurrency }, worker));
+  /** @param {string[]} list @param {number} inFlight */
+  const pass = async (list, inFlight) => {
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(inFlight, list.length) }, async () => {
+      while (next < list.length) {
+        const i = next++;
+        results.set(list[i], await lookup(resolvers[i % resolvers.length], list[i]));
+        if (++done % 10_000 === 0) onProgress?.(done);
+      }
+    }));
+  };
+  const all = [...new Set(names)];
+  await pass(all, concurrency);
+  const unanswered = all.filter(n => results.get(n) === null);
+  // When nearly everything failed, asking again only makes a dead network slower to report.
+  if (unanswered.length && unanswered.length < all.length / 2) await pass(unanswered, Math.ceil(concurrency / 4));
   return results;
 }

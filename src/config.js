@@ -11,10 +11,8 @@ import { repoPath } from './paths.js';
  * @property {string} [url] Where the data is downloaded from. Absent for local sources.
  * @property {'lines' | 'json-array' | 'fakefilter' | 'source-map' | 'observations'} format
  * @property {string} license
- * @property {'direct' | 'second'} trust `direct` lists a domain on its own; `second` needs a source from another family.
- * @property {string} family Sources that copy from each other share a family.
- * @property {boolean} observed True when the source watches throwaway services, so its dates count as sightings.
- * @property {boolean} keep_removed Keep a domain this source drops (throwaway domains keep working after services stop showing them).
+ * @property {boolean} observed True when the source watches throwaway services, so what it names was seen there.
+ * @property {number} [changes_within] Days within which the source normally changes. One that has not is reported as frozen.
  * @property {'crawls' | 'lists'} [select] For `source-map`: the aggregator's own crawls, or the other lists it compiles.
  * @property {string[]} [skip] For `source-map`: origins to ignore because Throwlist reads them directly.
  */
@@ -35,11 +33,21 @@ import { repoPath } from './paths.js';
  * @property {'forbidden' | 'not mentioned' | 'unknown'} automated
  * @property {'active' | 'script' | 'blocked' | 'dead'} status
  * @property {string} checked
+ * @property {string[]} [own] The service's own domains to list on a person's word.
  * @property {string} [notes]
  */
 
 /** @typedef {{ provider: string, reason: string, source?: string, domains: string[] }} AllowEntry */
 /** @typedef {{ service: string, url: string, source?: string, notes?: string, domains: string[] }} RelayEntry */
+
+/**
+ * @typedef {object} MailServerEntry
+ * @property {string} service Who runs the servers.
+ * @property {string} [url]
+ * @property {string[]} servers Mail server names.
+ * @property {boolean} [by_address] False when only the name counts, such as on shared hosting.
+ * @property {string} [notes]
+ */
 
 /** @param {string} file */
 const readYaml = file => parse(readFileSync(repoPath(file), 'utf8')) ?? [];
@@ -49,6 +57,9 @@ export const loadSources = () => readYaml('sources.yml');
 
 /** @returns {Service[]} */
 export const loadServices = () => readYaml('services.yml');
+
+/** @returns {MailServerEntry[]} */
+export const loadMailServers = () => readYaml('mailservers.yml');
 
 /** @returns {AllowEntry[]} */
 export const loadAllowlist = () => readYaml('allowlist.yml');

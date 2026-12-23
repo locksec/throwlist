@@ -1120,6 +1120,14 @@
     - firemail.cc
     - memeware.net
     - cocaine.ninja
+    - dicksinhisan.us
+    - dicksinmyan.us
+    - getbackinthe.kitchen
+    - hitler.rocks
+    - nuke.africa
+    - rape.lol
+    - redchan.it
+    - shitposting.agency
     - waifu.club
   notes: Some throwaway lists include these domains, but they are lasting mailboxes. Six of them (airmail.cc, 420blaze.it, cumallover.me, nigge.rs, firemail.cc, waifu.club) are on the mailchecker list; nigge.rs is also on wesbos.
 - provider: Lavabit
@@ -2532,3 +2540,18 @@
   reason: A domain registrar and web host, among the 5,000 most visited sites; one list named it. Checked 2026-12-23
   domains:
     - domain.com
+- provider: VFEmail
+  reason: Mail hosting with IMAP, POP and webmail. Community lists name it
+  source: https://vfemail.net/
+  domains:
+    - vfemail.net
+- provider: 1337.no
+  reason: A free Norwegian mail service with accounts and passwords. Community lists name it
+  source: https://1337.no/
+  domains:
+    - 1337.no
+- provider: Aionda
+  reason: The company that runs TrashMail. Its own mail is on the same server as the throwaway addresses
+  source: https://trashmail.com/
+  domains:
+    - aionda.com

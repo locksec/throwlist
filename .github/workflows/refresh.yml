@@ -1,8 +1,11 @@
 name: Weekly refresh
 
-# Merges the open lists, reads the watched services, and opens a pull request with the
-# change report. It merges by itself once the checks pass, unless scripts/gate.js finds
-# something unusual: then it stays open for a maintainer.
+# Reads the open lists and the watched services, checks where every named domain's mail goes,
+# and opens a pull request with the change report. It merges by itself once the checks pass,
+# unless scripts/gate.js finds something unusual: then it stays open for a maintainer.
+#
+# Whatever goes wrong, an issue says so: a held update, a run that stopped, or a source that
+# quietly died while everything else looked fine.
 
 on:
   schedule:
@@ -12,6 +15,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
   actions: write
 
 concurrency:
@@ -20,9 +24,11 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -33,12 +39,15 @@ jobs:
       # Pull requests opened with the workflow token do not start other workflows, so the
       # checks run here before the pull request is opened.
       - run: npm test
+      - run: npm run typecheck
       - run: npm run check
       - name: Open a pull request, and merge it when nothing is unusual
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet; then
+          git add -A
+          if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0
           fi
@@ -47,21 +56,34 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git commit -am "Weekly refresh $date"
+          git commit -m "Weekly refresh $date"
           git push --force origin "$branch"
-          gh pr create --base main --head "$branch" --title "Weekly refresh $date" --body-file report.md \
-            || gh pr edit "$branch" --body-file report.md
+          # A pull request body holds 65,536 characters.
+          head -c 60000 report.md > cache/body.md
+          gh pr create --base main --head "$branch" --title "Weekly refresh $date" --body-file cache/body.md \
+            || gh pr edit "$branch" --body-file cache/body.md
           url=$(gh pr view "$branch" --json url --jq .url)
-          mkdir -p cache
-          curl -sSfL --max-time 60 -o cache/popular.zip https://tranco-list.eu/top-1m.csv.zip \
-            && unzip -p cache/popular.zip > cache/popular.csv || rm -f cache/popular.csv
+          # This update starts from the same published list as any that still waits, so it replaces them.
+          gh pr list --state open --json number,headRefName --jq ".[] | select(.headRefName | startswith(\"refresh/\")) | select(.headRefName != \"$branch\") | .number" \
+            | while read -r old; do gh pr close "$old" --comment "Replaced by $url." --delete-branch; done
           git fetch -q origin main
-          # Left open, with the reasons on it, when something is unusual. The failed run emails the maintainer.
+          # Left open, with the reasons on it, when something is unusual.
           if ! npm run -s gate > cache/gate.md; then
             cat cache/gate.md
             gh pr comment "$url" --body-file cache/gate.md
-            exit 1
+            echo "held=$url" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           gh pr merge "$url" --squash --delete-branch
           # A push made with the workflow token starts no other workflow, so the release is asked for.
           gh workflow run release.yml --ref main
+      - name: Tell a person about anything that needs one
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HELD: ${{ steps.publish.outputs.held }}
+          STOPPED: ${{ job.status != 'success' && format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) || '' }}
+        run: |
+          node scripts/problems.js \
+            "${HELD:+An update is waiting for review: $HELD}" \
+            "${STOPPED:+The update stopped before it finished, so nothing was published: $STOPPED}"

@@ -15,12 +15,13 @@
   "scripts": {
     "fetch": "node scripts/fetch.js",
     "collect": "node scripts/collect.js",
+    "dns": "node scripts/dns.js",
     "build": "node scripts/build.js",
-    "refresh": "npm run fetch && npm run collect && npm run build",
-    "mx": "node scripts/mx.js",
+    "refresh": "npm run fetch && npm run collect && npm run dns && npm run build",
     "observe": "node scripts/observe.js",
     "check": "node scripts/check.js",
     "gate": "node scripts/gate.js",
+    "problems": "node scripts/problems.js",
     "test": "node --test",
     "typecheck": "tsc -p jsconfig.json"
   },

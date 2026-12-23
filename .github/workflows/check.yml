@@ -10,8 +10,9 @@ permissions:
 
 jobs:
   check:
-    # The automatic updates run these checks before their pull request is opened, and merge at once.
-    if: github.event.pull_request.user.login != 'github-actions[bot]'
+    # The automatic updates run these checks before their pull request is opened. Once a person
+    # pushes to one, the event is theirs and the checks run again.
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

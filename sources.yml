@@ -1,17 +1,12 @@
-# The lists Throwlist merges, and Throwlist's own observations.
+# The lists Throwlist reads, and Throwlist's own observations.
 #
-# trust         direct: a domain from this source is listed on its own.
-#               second: listed only when a source from another family agrees.
-# family        sources that copy from each other share a family, so a copy never
-#               counts as a second opinion. MailChecker, burner-email-providers and
-#               disposable-email-domain-list are one family: in October 2026, 56% of
-#               burner-email-providers was also in MailChecker, and about 90% of
-#               disposable-email-domain-list was in each of the other two.
-# observed      true when the source watches throwaway services, so its dates count
-#               as sightings (last_seen in domains.json)
-# keep_removed  true: keep a domain after this source drops it, since throwaway domains
-#               keep accepting mail after services stop showing them. false: follow the
-#               source, since a removal there is usually a correction.
+# A list only says which domains to look at. None can put a domain on Throwlist by itself:
+# that takes proof that the domain is throwaway today (docs/PRD.md, "Proof").
+#
+# observed        true when the source watches throwaway services, so a domain it names was
+#                 seen on one, which is proof for 30 days
+# changes_within  days within which the source normally changes. When it has not, the update
+#                 says so, since a frozen source looks the same as a healthy one
 #
 # Every source here allows redistribution. Its notice is kept in NOTICE.
 
@@ -21,11 +16,9 @@
   url: https://raw.githubusercontent.com/disposable-email-domains/disposable-email-domains/main/disposable_email_blocklist.conf
   format: lines
   license: CC0-1.0
-  trust: direct
-  family: dea
   observed: false
-  keep_removed: false
-  notes: Reviewed by hand. Each addition needs a screenshot of a page handing out the domain.
+  changes_within: 21
+  notes: The most careful of the lists, though since 2026-08 most of its additions come in bulk from its own readers of a few services.
 
 - id: fakefilter
   name: FakeFilter
@@ -33,10 +26,8 @@
   url: https://raw.githubusercontent.com/7c/fakefilter/main/json/data.json
   format: fakefilter
   license: BSD-3-Clause
-  trust: direct
-  family: fakefilter
   observed: true
-  keep_removed: true
+  changes_within: 7
   notes: Watches throwaway services automatically and publishes daily, with first and last seen dates. Drops a domain after a year without a sighting.
 
 - id: disposable-crawls
@@ -47,11 +38,9 @@
   select: crawls
   skip: [FGRibreau/mailchecker, wesbos/burner-email-providers, 7c/fakefilter, martenson/disposable-email-domains, disposable-email-domains/disposable-email-domains, unkn0w/disposable-email-domain-list]
   license: MIT
-  trust: direct
-  family: disposable
   observed: true
-  keep_removed: true
-  notes: Domains the aggregator's crawlers read from throwaway services (generator.email, emailfake.com, YOPmail's domain list, tempr.email and others), taken from its per-domain source map.
+  changes_within: 14
+  notes: Domains the aggregator's crawlers read from throwaway services (GPTMail, Boomlify, YOPmail and others), taken from its per-domain source map. It gives no dates, so a sighting is dated by the day the crawls last changed.
 
 - id: disposable-lists
   name: disposable/disposable-email-domains, other lists it compiles
@@ -61,11 +50,9 @@
   select: lists
   skip: [FGRibreau/mailchecker, wesbos/burner-email-providers, 7c/fakefilter, martenson/disposable-email-domains, disposable-email-domains/disposable-email-domains, unkn0w/disposable-email-domain-list]
   license: MIT
-  trust: second
-  family: disposable
   observed: false
-  keep_removed: false
-  notes: Lists the aggregator compiles that Throwlist does not read directly (throwaway.cloud, its static lists and several smaller ones). Lists Throwlist reads directly are skipped, so a copy never counts twice.
+  changes_within: 21
+  notes: Lists the aggregator compiles that Throwlist does not read directly (throwaway.cloud, its static lists and several smaller ones). Lists Throwlist reads directly are skipped.
 
 - id: mailchecker
   name: MailChecker
@@ -73,10 +60,8 @@
   url: https://raw.githubusercontent.com/FGRibreau/mailchecker/master/list.txt
   format: lines
   license: MIT
-  trust: second
-  family: community
   observed: false
-  keep_removed: false
+  changes_within: 60
   notes: Large community list. Includes relay services, which Throwlist moves to relays.txt.
 
 - id: wesbos
@@ -85,11 +70,8 @@
   url: https://raw.githubusercontent.com/wesbos/burner-email-providers/master/emails.txt
   format: lines
   license: MIT
-  trust: second
-  family: community
   observed: false
-  keep_removed: false
-  notes: Community list built from pull requests.
+  notes: Community list built from pull requests. Unchanged since July 2026.
 
 - id: unkn0w
   name: disposable-email-domain-list
@@ -97,10 +79,7 @@
   url: https://raw.githubusercontent.com/unkn0w/disposable-email-domain-list/main/domains.txt
   format: lines
   license: MIT
-  trust: second
-  family: community
   observed: false
-  keep_removed: false
   notes: Smaller list, strong on Polish services.
 
 - id: throwlist
@@ -108,8 +87,5 @@
   home: https://github.com/locksec/throwlist
   format: observations
   license: CC0-1.0
-  trust: direct
-  family: throwlist
   observed: true
-  keep_removed: false
   notes: Domains seen on the services in services.yml, recorded in observations.tsv with the page as evidence. Rows are never deleted by the readers, so removing one is a correction.

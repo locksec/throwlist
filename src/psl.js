@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { domainToASCII } from 'node:url';
+import { selfAndParents } from './domain.js';
 import { repoPath } from './paths.js';
 
 /**
@@ -69,4 +70,16 @@ export function loadPsl() {
   return parsePsl(
     readFileSync(repoPath('data', 'public_suffix_list.dat'), 'utf8') + '\n' + readFileSync(repoPath('data', 'shared_suffixes.txt'), 'utf8'),
   );
+}
+
+/**
+ * A subdomain's parents, up to and including the registrable domain.
+ * @param {string} domain
+ * @param {Psl} psl
+ * @returns {string[]}
+ */
+export function parentsOf(domain, psl) {
+  const top = psl.registrable(domain);
+  if (!top || top === domain) return [];
+  return selfAndParents(domain).slice(1).filter(p => p === top || p.endsWith(`.${top}`));
 }

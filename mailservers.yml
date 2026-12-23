@@ -1,0 +1,666 @@
+# The mail servers throwaway services run. A domain whose mail goes to one of them is
+# throwaway today, and it stops being listed when its mail moves. This file is what puts
+# most domains on the list, so every server in it is added by hand.
+#
+# service      who runs the server
+# url          its site, where it has one
+# servers      mail server names (MX), as DNS gives them
+# by_address   false: recognize the server by name only. Otherwise a mail server with another
+#              name at the same address counts too, since many services give each domain
+#              its own name on one machine. Use false for a server on shared hosting.
+# notes        anything a reader should know, and the evidence where there is no site
+#
+# Before adding a server, check that no ordinary site's mail goes to it: a web host's shared
+# server or a mail company's front door would list its customers.
+
+- service: 10 Minute Mail
+  url: https://10minutemail.com/
+  servers:
+    - prd-smtp.10minutemail.com
+- service: 10minut.xyz
+  url: https://10minut.xyz/
+  servers:
+    - mail.10minut.xyz
+- service: 10minutemail.net
+  url: https://10minutemail.net/
+  servers:
+    - mail.laoia.com
+- service: 10minutemail.one
+  url: https://10minutemail.one/
+  servers:
+    - mx.vbgvd.com
+- service: 10minutemail.us
+  servers:
+    - mail.casadorock.com
+  notes: Its site is gone. All 256 domains behind it are on disposable-email-domains, 10minutemail.us and 675hosting.net among them.
+- service: 10Minutes.Email
+  url: https://10minutes.email/
+  servers:
+    - mail.nixxmail.com
+- service: 1mail.lt and USMail
+  url: https://1mail.lt/
+  servers:
+    - mail.1mail.lt
+    - mail.usmail.one
+- service: 1secmail
+  url: https://www.1secmail.com/
+  servers:
+    - mx.1secmail.com
+- service: 20 Minute Mail
+  url: https://20minutemail.com/
+  servers:
+    - mail.20minutemail.com
+- service: 24hour.email
+  url: https://24hour.email/
+  servers:
+    - atque.tech
+- service: 2FA.vn
+  url: https://2fa.vn/
+  servers:
+    - mail.2fa.vn
+- service: 48hr.email
+  url: https://48hr.email/
+  servers:
+    - mx.48hr.email
+- service: AdGuard Temp Mail
+  url: https://adguard.com/en/adguard-temp-mail/overview.html
+  servers:
+    - mail.mxscout.com
+- service: Airmailbox, MePost and OneMail
+  url: https://givememail.club/
+  servers:
+    - mail.givememail.club
+- service: Alt Address
+  url: https://altaddress.net/
+  servers:
+    - mx1.altaddress.net
+- service: Anonmails
+  url: https://anonmails.de/
+  servers:
+    - mail.anonmails.de
+- service: AnonymMail and FakeEmail.net
+  url: https://anonymmail.net/
+  servers:
+    - mail.anonymmail.net
+    - mail.fakeemail.net
+- service: autos network
+  servers:
+    - mail.elji.autos
+  notes: Name unknown. disposable-email-domains read its 24 domains, such as akhl.autos, from a service on 2026-09-27.
+- service: Balansor network
+  servers:
+    - broker.balansor.com
+  notes: No site of its own. Its domains include anonymousmail.org, nomail2me.com and spamfree24.info.
+- service: BccTo
+  url: https://bccto.cc/
+  servers:
+    - bccto.cc
+- service: BlueberryMail network
+  servers:
+    - plant.blueberrymail.net
+  notes: No site of its own. All 13 domains behind it are on throwaway lists, nomorespamemails.com, thanksnospam.info and slapsfromlastnight.com among them.
+- service: bond network
+  servers:
+    - abaxb.bond
+  notes: Name unknown. disposable-email-domains read its 34 domains, such as abaib.bond, from a service on 2026-08-18.
+- service: Boomlify
+  url: https://boomlify.com/
+  servers:
+    - mail.donthateanyone.com
+- service: Byom and Xitroo
+  url: https://www.byom.de/
+  servers:
+    - smtp.byom.de
+- service: Catchmail
+  url: https://catchmail.io/
+  servers:
+    - smtp.catchmail.io
+- service: CleanTempMail
+  url: https://cleantempmail.com/
+  servers:
+    - mail.cleantempmail.com
+- service: Correos Temporales
+  url: https://correostemporales.org/
+  servers:
+    - mail.correostemporales.org
+- service: Cpsinet network
+  servers:
+    - mail.cpsinet.net
+  notes: No site of its own. Its domains include burstmail.info, letthemeatspam.com and tempthe.net.
+- service: CyberTemp
+  url: https://www.cybertemp.xyz/
+  servers:
+    - mail.cybertemp.xyz
+- service: DisposableMail.com and MinuteInbox
+  url: https://www.disposablemail.com/
+  servers:
+    - mail.disposablemail.com
+    - mail.minuteinbox.com
+    - mail.fakemail.net
+- service: Dispostable
+  url: https://www.dispostable.com/
+  servers:
+    - mail.dispostable.com
+- service: Donarev419
+  url: https://donarev419.com/
+  servers:
+    - mail.1337.care
+- service: DropMail
+  url: https://dropmail.me/
+  servers:
+    - mx.dropmail.me
+- service: DuckMail
+  url: https://duckmail.sbs/
+  servers:
+    - mail.duckmail.sbs
+- service: DustMail
+  url: https://dustmail.net/
+  servers:
+    - mail.dustmail.net
+- service: Edumail.icu
+  url: https://edumail.icu/
+  servers:
+    - mail.edumail.icu
+- service: EduMaili
+  url: https://edumaili.com/
+  servers:
+    - mail.edumaili.com
+- service: Email Temporaire
+  url: https://emailtemporaire.com/
+  servers:
+    - mail.emailtemporaire.com
+- service: Emailbin
+  url: https://emailbin.net/
+  servers:
+    - mail.emailbin.net
+- service: EmailOnDeck
+  url: https://www.emailondeck.com/
+  servers:
+    - m.skatingion.com
+- service: EmailQu
+  url: https://emailqu.com/
+  servers:
+    - emailqu.com
+    - mail.emailqu.com
+- service: EmailSensei
+  url: https://emailsensei.com/
+  servers:
+    - emailsensei.com
+- service: ESE
+  url: http://ese.kr/
+  servers:
+    - mail.ese.kr
+- service: Etempmail
+  url: https://etempmail.net/
+  servers:
+    - ezmail.mail.etempmail.net
+- service: Eyepaste
+  url: https://www.eyepaste.com/
+  servers:
+    - mail.eyepaste.com
+- service: EzTempMail
+  url: https://eztempmail.com/
+  servers:
+    - mail.ezonemail.com
+- service: Fake Mail Generator
+  url: https://www.fakemailgenerator.com/
+  servers:
+    - fmg-mail-2.fakemailgenerator.com
+- service: Flashmail
+  url: https://mail-jp.net/
+  servers:
+    - mx.flashmail.pro
+- service: Fmail.net
+  url: https://fmail.net/
+  servers:
+    - mx.chitthi.in
+- service: FreeCustom.Email
+  url: https://www.freecustom.email/
+  servers:
+    - mx.echoharbor.in
+- service: FviaInboxes
+  url: https://fviainboxes.com/
+  servers:
+    - mail.fviadropinbox.com
+- service: FYII
+  url: https://fyii.de/
+  servers:
+    - fyii.de
+- service: Generator.email, EmailFake and Tempm
+  url: https://generator.email/
+  servers:
+    - generator.email
+    - mx1.generator.email
+    - emailfake.com
+    - email-fake.com
+    - mail-temp.com
+    - tempm.com
+    - mx.add5000.com
+  notes: One operator. Anyone can point a domain here, and every inbox on it is public.
+- service: Getnada
+  url: https://getnada.net/
+  servers:
+    - mail.getnada.com
+    - mx.getnada.net
+- service: GinziMail
+  url: https://ginzimail.com/
+  servers:
+    - mail.ginzimail.com
+- service: gmaiil.top
+  url: https://gmaiil.top/
+  servers:
+    - mail.gmaiil.top
+- service: gpa.lu
+  url: https://gpa.lu/
+  servers:
+    - mail.gpa.lu
+- service: GPTMail
+  url: https://mail.chatgpt.org.uk/
+  servers:
+    - email.chatgpt.org.uk
+    - email.gravityengine.cc
+  notes: Runs the domains its users add as well as its own.
+- service: GrabMail
+  url: https://grabmail.io/
+  servers:
+    - smtp.grabmail.io
+- service: Guerrilla Mail
+  url: https://www.guerrillamail.com/
+  servers:
+    - mail.guerrillamail.com
+    - smtp.spam4.me
+    - smtp.cs.email
+- service: Harakirimail
+  url: https://harakirimail.com/
+  servers:
+    - mail.harakirimail.com
+- service: IkBenSpamVrij
+  url: https://ikbenspamvrij.nl/
+  servers:
+    - mail.ikbenspamvrij.nl
+- service: JMaie
+  url: https://jmaie.com/
+  servers:
+    - mail.jmaie.com
+- service: KindaMail
+  url: https://kindamail.com/
+  servers:
+    - mx.kindamail.com
+- service: Kuyang
+  url: https://kuyang.id/
+  servers:
+    - mx.kuyang.id
+- service: Lacedmail
+  url: https://lacedmail.com/
+  servers:
+    - smtp.lacedmail.com
+- service: m1lf network
+  servers:
+    - box.m1lf.party
+  notes: No site of its own. Its domains include 30minutesmail.com, trickmail.net and wegwerf-email.net.
+- service: Mail Temporaire
+  url: https://mail-temporaire.fr/
+  servers:
+    - mx.mail-temporaire.fr
+- service: Mail.td and Mail.cx
+  url: https://mail.td/
+  servers:
+    - smtp.mail.td
+    - smtp.mail.cx
+- service: Mail.tm and Mail.gw
+  url: https://mail.tm/
+  servers:
+    - mx.smtp.is
+    - in.mail.gw
+- service: Mail123
+  url: https://mail123.fr/
+  servers:
+    - mail123.fr
+- service: Mail1a
+  url: https://www.mail1a.de/
+  servers:
+    - mail1a.de
+- service: MailCatch
+  url: https://mailcatch.com/
+  servers:
+    - mail2.mailcatch.com
+- service: Maildrop
+  url: https://maildrop.cc/
+  servers:
+    - mx.maildrop.cc
+- service: MailForSpam
+  url: https://mailforspam.com/
+  servers:
+    - mail1.mailforspam.com
+- service: MailForSpams
+  url: https://mailforspams.com/
+  servers:
+    - mailforspams.com
+- service: Mailgolem
+  url: https://mailgolem.com/
+  servers:
+    - mail.altmails.com
+- service: Mailinator
+  url: https://www.mailinator.com/
+  servers:
+    - mail.mailinator.com
+    - mail2.mailinator.com
+    - mailinator.com
+  notes: Anyone can point a domain here, and its inboxes are public.
+- service: MailMoat
+  url: https://mailmoat.com/
+  servers:
+    - smtp.mailmoat.com
+- service: MailMomy
+  url: https://mailmomy.com/
+  servers:
+    - mail.mailmomy.com
+- service: Mailnesia
+  url: https://mailnesia.com/
+  servers:
+    - mailnesia.com
+- service: Mailsac
+  url: https://mailsac.com/
+  servers:
+    - in.mailsac.com
+    - alt.mailsac.com
+  notes: Public inboxes for testing.
+- service: MailTemp.net
+  url: https://mailtemp.net/
+  servers:
+    - global.mailtemp.net
+- service: Mailwave
+  url: https://mailwave.dev/
+  servers:
+    - mail.volkai.cloud
+    - volkai.cloud
+- service: Moakt
+  url: https://moakt.com/
+  servers:
+    - mx.moakt.com
+- service: Mohmal
+  url: https://www.mohmal.com/
+  servers:
+    - mx1.mailna.me
+    - mx2.mailna.me
+- service: Mtempmail
+  url: https://mtempmail.com/
+  servers:
+    - mail.mtempmail.com
+- service: Muellmail
+  url: https://muellmail.com/
+  servers:
+    - tja.papierkorb.me
+    - loti3.papierkorb.me
+- service: MyTrashMail
+  url: https://www.mytrashmail.com/
+  servers:
+    - mail1.poky.ro
+    - mail2.poky.ro
+- service: Noexpire, Emailboxer and Instant-email
+  url: https://noexpire.top/
+  servers:
+    - _dc-mx.624bc085a8e3.noexpire.top
+- service: Noopmail
+  url: https://noopmail.org/
+  servers:
+    - mx.gamprias.store
+- service: NoSpam.today
+  url: https://nospam.today/
+  servers:
+    - mail.nospam.today
+- service: NowMyMail
+  url: https://nowmymail.com/
+  servers:
+    - vps.nowmymail.com
+- service: Nuke Mail
+  url: https://nukemail.app/
+  servers:
+    - mail.nukemail.app
+- service: PassByMail
+  url: https://passbymail.com/
+  servers:
+    - mmaily.com
+- service: Post-Shift
+  url: https://post-shift.ru/
+  servers:
+    - mail.post-shift.ru
+- service: Priyo Email
+  url: https://priyo.email/
+  servers:
+    - fr.priyohost.net
+  by_address: false
+  notes: A web host runs this server, so only its name counts.
+- service: re2buy network
+  servers:
+    - re2buy.com
+  notes: Name unknown. disposable-email-domains read its 46 .io.vn and .vn domains from a service on 2026-08-30.
+- service: Recyclemail.dk
+  url: https://recyclemail.dk/
+  servers:
+    - mail.thirdechelon.net
+- service: Reusable.email
+  url: https://reusable.email/
+  servers:
+    - mx.reusable.email
+- service: Shitmail.org
+  url: https://shitmail.org/
+  servers:
+    - mail.shitmail.org
+- service: Shitty.email
+  url: https://shitty.email/
+  servers:
+    - shitty.email
+- service: Smailpro
+  url: https://smailpro.com/
+  servers:
+    - mx.hastana.com
+- service: Smartnator
+  url: https://smartnator.com/
+  servers:
+    - mx.unblock.news
+- service: SMTP.dev
+  url: https://smtp.dev/
+  servers:
+    - mx.smtp.dev
+- service: Snaper24
+  url: https://snaper24.com/
+  servers:
+    - mail.snaper24.com
+- service: Snapmail.cc
+  url: https://snapmail.cc/
+  servers:
+    - mail.snapmail.cc
+- service: Snpmail
+  url: https://snpmail.fun/
+  servers:
+    - mail.snpmail.fun
+- service: Spambox.xyz
+  url: https://spambox.xyz/
+  servers:
+    - mail.spambox.xyz
+- service: Spamgourmet
+  url: https://www.spamgourmet.com/
+  servers:
+    - gourmet.spamgourmet.com
+    - gourmet7.spamgourmet.com
+  notes: Its addresses stop after a set number of messages.
+- service: SpamOK
+  url: https://spamok.com/
+  servers:
+    - mail.spamok.com
+- service: SpoofMail
+  url: https://www.spoofmail.de/
+  servers:
+    - mail1.spoofmail.de
+- service: Sute.jp and m.kuku.lu
+  url: https://m.kuku.lu/
+  servers:
+    - recv-ha1.erinn.biz
+    - recv-ha2.erinn.biz
+    - recv-ha3.erinn.biz
+- service: Temp Mail (temp-mail.org)
+  url: https://temp-mail.org/
+  servers:
+    - mail.wabblywabble.com
+    - mail.wallywatts.com
+    - mx.mailhost12.net
+  notes: mx.mailhost12.net serves the paid plan.
+- service: Temp-inbox.me
+  url: https://temp-inbox.me/
+  servers:
+    - mail.finishit.space
+- service: Temp-Mail.io
+  url: https://temp-mail.io/
+  servers:
+    - mx.temp-mail.io
+    - mx2.temp-mail.io
+- service: Tempail and Tempmail.net
+  url: https://tempail.com/
+  servers:
+    - mail.tempmail.net
+- service: TempMail Hub
+  url: https://tempmailhub.net/
+  servers:
+    - mail.ablenow.click
+- service: Tempmail.cloud
+  url: https://tempmail.cloud/
+  servers:
+    - mail.tempmail.cloud
+- service: Tempmail.co
+  url: https://tempmail.co/
+  servers:
+    - mail.jabmag.com
+- service: Tempmail.de
+  url: https://tempmail.de/
+  servers:
+    - srv.tempmail.de
+- service: Tempmail.fish
+  url: https://tempmail.fish/
+  servers:
+    - api.tempmail.fish
+- service: Tempmail.id.vn
+  url: https://tempmail.id.vn/
+  servers:
+    - mail.tempmail.id.vn
+- service: Tempmail.io.vn
+  url: https://tempmail.io.vn/
+  servers:
+    - mail.tempmail.io.vn
+- service: Tempmail.plus
+  url: https://tempmail.plus/
+  servers:
+    - mx.fex.plus
+- service: Tempmail.so
+  url: https://tempmail.so/
+  servers:
+    - temp-mail-pro.com
+    - mx2.tempmail.so
+- service: Tempmail.tw
+  url: https://tempmail.tw/
+  servers:
+    - tempmail.tw
+    - vietxf.com
+- service: Tempmail100
+  url: https://tempmail100.com/
+  servers:
+    - mx.4mznz.com
+- service: TempmailC
+  url: https://tempmailc.com/
+  servers:
+    - mail.tempmailc.com
+- service: TempMailG
+  url: https://tempmailg.com/
+  servers:
+    - mx.dichvugame.net
+- service: Tempora.email
+  url: https://tempora.email/
+  servers:
+    - tempora.email
+- service: Temporary-mail.net and DeepMails
+  url: https://temporary-mail.net/
+  servers:
+    - mail.temporary-mail.net
+    - mail.deepmails.org
+- service: TemporaryMail.com
+  url: https://temporarymail.com/
+  servers:
+    - mx1.solarnyx.com
+- service: Tempr.email and Discard.email
+  url: https://tempr.email/
+  servers:
+    - mx.discard.email
+    - mx.trashmailr.com
+- service: Throwaway.io
+  url: https://throwaway.io/
+  servers:
+    - mail.throwaway.io
+- service: Tinyhost
+  url: https://tinyhost.shop/
+  servers:
+    - tinyhost.shop
+- service: Tmail.io
+  url: https://tmail.io/
+  servers:
+    - mail.tmail.io
+- service: Tmailor
+  url: https://tmailor.com/
+  servers:
+    - smtp.oneb.net
+- service: Tmp.al
+  url: https://tmp.al/
+  servers:
+    - mail.tmp.al
+- service: Tmpmail.pl
+  url: https://tmpmail.pl/
+  servers:
+    - mail.tmpmail.pl
+- service: Trashemail.de
+  url: https://trashemail.de/
+  servers:
+    - mx.post.tf
+- service: TrashMail
+  url: https://trashmail.com/
+  servers:
+    - smtp.trashmail.com
+  by_address: false
+  notes: Its addresses expire by design. The company behind it, Aionda, runs ordinary mail on the same machine under another name.
+- service: TrashMail.de
+  url: https://trashmail.de/
+  servers:
+    - mail.trashmail.de
+- service: WaroengMail
+  url: https://waroengmail.com/
+  servers:
+    - mail.waroengmail.com
+- service: Wegwerfadresse.de
+  url: https://www.wegwerfadresse.de/
+  servers:
+    - asl.h-e-s.de
+    - asl2.h-e-s.de
+- service: with.lt
+  url: https://with.lt/
+  servers:
+    - mail.with.lt
+- service: Xeramail and PhutureMail
+  url: https://xeramail.com/
+  servers:
+    - mail.xeramail.com
+    - mail.phuturemail.com
+- service: xgmail.bond
+  url: https://xgmail.bond/
+  servers:
+    - email.xgmail.bond
+- service: YOPmail
+  url: https://yopmail.com/
+  servers:
+    - smtp.yopmail.com
+  notes: Anyone can point a domain here, and every inbox on it is public.
+- service: YYDS Mail
+  url: https://vip.215.im/
+  servers:
+    - smtp.215.im
+- service: Zovlyxmail
+  url: https://zovlyx.fun/
+  servers:
+    - mail.zovlyx.fun

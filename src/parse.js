@@ -77,3 +77,18 @@ export function parseSourceMap(text, { select = 'crawls', skip = [] }) {
   }
   return out;
 }
+
+/**
+ * How many domains each of the aggregator's crawls found, so one that stops is noticed.
+ * @param {string} text
+ * @returns {Map<string, number>}
+ */
+export function crawlCounts(text) {
+  const out = new Map();
+  for (const line of text.split(/\r?\n/)) {
+    const at = line.lastIndexOf(':');
+    const origin = line.slice(0, at);
+    if (at > 0 && !isListOrigin(origin)) out.set(origin, (out.get(origin) ?? 0) + 1);
+  }
+  return out;
+}

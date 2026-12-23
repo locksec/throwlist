@@ -3,8 +3,8 @@ https://github.com/locksec/throwlist
 
 The code (src/, scripts/, test/ and the workflows) is under the MIT License in LICENSE.
 
-Throwlist's own data (observations.tsv, services.yml, allowlist.yml, relays.yml and the
-domains Throwlist itself observed) is dedicated to the public domain under CC0 1.0, in
+Throwlist's own data (observations.tsv, services.yml, mailservers.yml, allowlist.yml,
+relays.yml and the domains Throwlist itself observed) is dedicated to the public domain under CC0 1.0, in
 LICENSE-DATA.
 
 The published lists (domains.txt and domains.json) also contain domains from the open
