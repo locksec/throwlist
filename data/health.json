@@ -1,43 +1,43 @@
 {
   "sources": {
     "dea": {
-      "read": "2026-12-23",
-      "changed": "2026-12-23",
-      "count": 12717,
-      "fingerprint": "5492798ad8710ee9"
+      "read": "2026-12-28",
+      "changed": "2026-12-28",
+      "count": 12730,
+      "fingerprint": "f09d6c3ccc48c965"
     },
     "disposable-crawls": {
-      "read": "2026-12-23",
-      "changed": "2026-12-23",
-      "count": 4712,
-      "fingerprint": "c33332c7442679d5"
+      "read": "2026-12-28",
+      "changed": "2026-12-28",
+      "count": 5981,
+      "fingerprint": "3fad1c4a8ab7c605"
     },
     "disposable-lists": {
-      "read": "2026-12-23",
-      "changed": "2026-12-23",
-      "count": 59286,
-      "fingerprint": "25d907ab7c787fdb"
+      "read": "2026-12-28",
+      "changed": "2026-12-28",
+      "count": 60348,
+      "fingerprint": "7effbcdee742ee98"
     },
     "fakefilter": {
-      "read": "2026-12-23",
-      "changed": "2026-12-23",
-      "count": 4671,
-      "fingerprint": "5460437ddb8423d2"
+      "read": "2026-12-28",
+      "changed": "2026-12-28",
+      "count": 4681,
+      "fingerprint": "d29aad90a7693beb"
     },
     "mailchecker": {
-      "read": "2026-12-23",
-      "changed": "2026-12-23",
-      "count": 57705,
-      "fingerprint": "cb538a5a6cfdcfcf"
+      "read": "2026-12-28",
+      "changed": "2026-12-28",
+      "count": 57702,
+      "fingerprint": "ec80905c72855fab"
     },
     "unkn0w": {
-      "read": "2026-12-23",
-      "changed": "2026-12-23",
-      "count": 3616,
-      "fingerprint": "c60df09ff2f6fb92"
+      "read": "2026-12-28",
+      "changed": "2026-12-28",
+      "count": 3615,
+      "fingerprint": "ff99d52b55fad661"
     },
     "wesbos": {
-      "read": "2026-12-23",
+      "read": "2026-12-28",
       "changed": "2026-12-23",
       "count": 27277,
       "fingerprint": "c2f6e5fbb7c67f85"
@@ -46,135 +46,139 @@
   "crawls": {
     "AdGuardTempMail": {
       "count": 3,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "Boomlify": {
       "count": 14,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "Dustmail": {
       "count": 1,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "EmailFake": {
       "count": 563,
       "seen": "2026-12-23"
     },
     "Emailfake": {
-      "count": 823,
-      "seen": "2026-12-23"
+      "count": 917,
+      "seen": "2026-12-28"
     },
     "Emailnator": {
       "count": 4,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "FifteenQM": {
       "count": 1,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "FiveMinMail": {
       "count": 1,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "GPTMail": {
-      "count": 3241,
-      "seen": "2026-12-23"
+      "count": 4520,
+      "seen": "2026-12-28"
     },
     "KukuLu": {
       "count": 52,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "Mailper": {
       "count": 1,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "OnetimeMail": {
       "count": 1,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "TempFwd": {
       "count": 1,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "Tempamail": {
       "count": 3,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "TempmailFish": {
       "count": 3,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "TempmailNinja": {
       "count": 8,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "TenMinutesEmail": {
       "count": 1,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "TestinatorEmail": {
       "count": 1,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "YYDSMail": {
-      "count": 300,
-      "seen": "2026-12-23"
+      "count": 298,
+      "seen": "2026-12-28"
     },
     "https://10minutemail.one/": {
       "count": 7,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "https://5secmail.com/": {
       "count": 2,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "https://api.internal.temp-mail.io/api/v2/domains": {
       "count": 7,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "https://inboxes.com/api/v2/domain": {
-      "count": 21,
-      "seen": "2026-12-23"
+      "count": 17,
+      "seen": "2026-12-28"
     },
     "https://mailforspams.com/api/v1/domains": {
       "count": 9,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "https://mailtemps.com/": {
       "count": 1,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "https://nospam.today": {
       "count": 13,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "https://spamok.nl/demophxrqgxm": {
       "count": 11,
       "seen": "2026-12-23"
     },
+    "https://spamok.nl/demoyndsvlzm": {
+      "count": 11,
+      "seen": "2026-12-28"
+    },
     "https://tempmail.plus/en/": {
       "count": 8,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "https://tempr.email": {
       "count": 65,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "https://www.fakemail.net/index/index": {
       "count": 29,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "https://www.guerrillamail.com/en/": {
       "count": 11,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "https://www.temporary-mail.net": {
       "count": 12,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     },
     "https://www.trash-mail.com/inbox/": {
       "count": 6,
-      "seen": "2026-12-23"
+      "seen": "2026-12-28"
     }
   }
 }

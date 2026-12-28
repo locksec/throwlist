@@ -2,6 +2,10 @@
 
 Each release is tagged with its date. Counts are domains in domains.txt.
 
+## v2026.12.28
+
+15,309 domains: 1,174 added, 49 removed.
+
 ## v2026.12.23.3
 
 14,184 domains: 2,808 added, 18,146 removed.
